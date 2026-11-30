@@ -54,3 +54,6 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# IDE solution files Unity regenerates
+*.slnx
