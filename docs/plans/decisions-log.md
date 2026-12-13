@@ -48,3 +48,24 @@ Terrence's answers to docs/plans/DECISIONS.md, in his words where it matters. Th
 ## Section B (in progress)
 
 **B6. Art tools:** approved. Tripo and Blender stay manual for Terrence; the art director and animator write Blender Python render scripts. Higgsfield: Claude can run the art director's prompts itself once Terrence adds Higgsfield's full (generating) connector; until then he runs them.
+
+## Section C (answered 2026-12-13)
+
+- **C3. Zone concepts:** Crazy Ape ("Primeape") mode is still at concept stage. Start with the Endless runner's environment.
+- **C5. First test model:** Gerald's bare model, no clothes, to get animations and blending right first. Costumes come later.
+- **C6. Animation:** agents block out animation using Python (Blender scripts) or any other method; Terrence polishes.
+- **C7. Espresso gag:** on an espresso pickup the game pauses for about a second, Gerald stands up and beats his chest, then runs upright on two feet. He starts on two feet still running like an ape, and after a few frames runs very human-like. This is the espresso run animation, so the espresso run is a separate cycle (replaces the C7 suggestion).
+- **C8. Gerald's lines:** keep the dry, Ryan Reynolds-style humour (tone only, not his voice or likeness). Plan a list of responses for: end of boss fights, end of chapter, distance milestones, after using consumables, hitting obstacles, the mob getting close, and obstacles getting close. Owners: storyboard writer (lines), sound designer (delivery), UI designer (how they show).
+- **C1, C2, C4, C9–C12:** no answer yet; working from the suggestions.
+
+## Section D (answered 2026-12-13)
+
+- **D2. Opening scene:** side-on view from outside the building. Gerald sits in his office, the mob bursts in the door, Gerald runs out through the back wall, and the run begins.
+  - Alternate intros, tied to special events (holidays) and to costumes: e.g. sitting in a coffee shop, the mob appears, he runs out the back room (no wall break); in the "Gym Bro" costume he starts in the gym and runs out the back.
+- **D3. The mob:** ordinary city types who come back as faces in the 100 Men fight. Yes.
+- **D4. Bosses for chapters 3 and 4:** plan later.
+- **D1, D5–D10:** no answer yet; working from the suggestions.
+
+## Section B (still open)
+
+- **B1–B5:** no answer yet; working from the suggestions.
