@@ -50,6 +50,6 @@ Format per agent: **Current task**, **Finished**, **Waiting on** (what, and from
 - Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
 
 ## qa-tester
-- Current task: game plan written, waiting for approval
-- Finished: docs/plans/qa-tester.md (2026-12-13)
-- Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
+- Current task: first Unity session for the Endless greybox (docs/first-playtest.md); next: PlayMode test assembly, autoplayer bot
+- Finished: docs/plans/qa-tester.md (2026-12-13, approved); static pre-Play review of the Endless greybox, no blocking bugs found (2026-12-13); docs/test-list.md master list (2026-12-13); docs/first-playtest.md (2026-12-13)
+- Waiting on: Terrence's results from docs/first-playtest.md (Console errors, screenshots)
