@@ -69,3 +69,8 @@ Terrence's answers to docs/plans/DECISIONS.md, in his words where it matters. Th
 ## Section B (still open)
 
 - **B1–B5:** no answer yet; working from the suggestions.
+
+## Mob catch escape (answered 2026-12-13)
+
+Terrence: "if a player has three bananas [and] hits a trash pile they now have [2]; at the time of catch Gerald has 2, which allows the escape animation; upon successful escape Gerald starts with one and must gain more."
+- Rule: a catch with 2 or more bananas at the moment of the catch → button-mash escape; success leaves Gerald with 1 banana. A catch with 1 banana → game over. (Same outcome as judging the escape on the count before the hit.)
