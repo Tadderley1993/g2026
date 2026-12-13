@@ -1,3 +1,5 @@
+> **Reference only (2026-12-13).** The source of truth is now [docs/lean-gdd.md](lean-gdd.md) (copy of the Claude Doc "Gerald: Lean GDD"). Where this concept bible disagrees with it (modes, catch rules, revives, route, bosses, currency), the Lean GDD wins.
+
 # Concept Game
 
 Design and production bible for **Gerald**, a 2D mobile runner built in Unity with Blender pre-rendered sprites, by Terrence Adderley (DBTA). Gerald is a deadpan gorilla with a desk job who has to escape a fictional New York-style city when the viral "100 men vs 1 gorilla" debate turns everyone against him.
