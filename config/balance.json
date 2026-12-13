@@ -1,4 +1,389 @@
 {
-  "_comment": "Placeholder. Owned by the algorithm-designer agent: all tuning numbers live here and nobody hard-codes them. Reasoning and formulas go in docs/balance-notes.md.",
-  "version": 0
+  "_doc": "Gerald balance config. Owner: algorithm-designer. Reasoning and formulas: docs/balance-notes.md. Checked by tools/balance/fairness.py. Units: metres, seconds, m/s; 1 Unity unit = 1 m. Layout is JsonUtility-safe: objects and arrays only, lists of named things are arrays of objects with an id field, no nulls. Curves are arrays of {distance, value} points, piecewise linear, clamped to the first/last value outside the range.",
+  "schemaVersion": 1,
+  "configVersion": "1.0.0-endless",
+  "units": {
+    "_doc": "Informational.",
+    "distance": "m",
+    "time": "s",
+    "speed": "m/s",
+    "pixelsPerUnit": 128
+  },
+
+  "player": {
+    "_doc": "Movement constants. Fairness math depends on these: if the game-script-writer changes them, rerun tools/balance/fairness.py.",
+    "gravity": 36.0,
+    "jumpHeight": 2.2,
+    "doubleJumpHeight": 1.6,
+    "_doubleJumpDoc": "Second jump resets vertical speed to sqrt(2*gravity*doubleJumpHeight) wherever it is pressed. Max apex 3.8 m.",
+    "fastDropSpeed": 28.0,
+    "coyoteTime": 0.08,
+    "jumpBufferTime": 0.10,
+    "slideDuration": 0.65,
+    "slideEnterTime": 0.06,
+    "colliderWidth": 0.8,
+    "colliderHeight": 1.6,
+    "slideColliderHeight": 0.8,
+    "swipeDownMinPixels": 60,
+    "swipeMaxTime": 0.25,
+    "screenXFraction": 0.15,
+    "_screenXFractionDoc": "Gerald's x position as a fraction of screen width from the left. Keeps at least fairness.visibleAheadM of road visible ahead on a 16:9 screen."
+  },
+
+  "health": {
+    "_doc": "Bananas = health. Rules from the decisions log A1.",
+    "maxBananas": 3,
+    "startBananas": 3,
+    "obstacleDamage": 1,
+    "mobCatchDamage": 2,
+    "mashEscapeMinBananas": 3,
+    "bananaPickupHeal": 1,
+    "bananaPickupPeels": 1,
+    "bananaPickupCurrency": 1
+  },
+
+  "hit": {
+    "_doc": "What one obstacle hit does to speed. Gerald passes through the obstacle (no knock-back). Speed drops to (1 - speedLossFrac) of target, holds, then ramps linearly back. Invulnerability and the obstacle-free grace window are distance curves in endless.curves.",
+    "speedLossFrac": 0.35,
+    "slowHoldTime": 0.3,
+    "speedRecoveryTime": 1.5
+  },
+
+  "mob": {
+    "_doc": "Speed-gap model (decisions A3). gap is metres between the mob and Gerald. Each frame: gapRate = geraldSpeed - mobSpeed + (isClean ? regrowRate(distance) : 0), where mobSpeed = targetSpeed(distance), or targetSpeed * (1 + hitSurgeFrac) for hitSurgeTime after a hit. Clean = Gerald's speed fully recovered and no surge active. Gap clamps to [0, maxGap]. Catch when gap <= catchGap and Gerald is not invulnerable. The HUD bar shows gap / maxGap. One hit costs about 0.97 x speed metres (8.7 m at 9 m/s, 15.5 m at 16 m/s).",
+    "startGap": 12.0,
+    "maxGap": 18.0,
+    "hitSurgeFrac": 0.6,
+    "hitSurgeTime": 1.0,
+    "_hitSurgeDoc": "The mob lunges after a hit. Without it a hit costs only ~0.37 x speed metres and three hits end the run on bananas before the mob can ever catch Gerald (see balance-notes, Mob).",
+    "catchGap": 0.0,
+    "closeWarningGap": 5.0,
+    "_closeWarningGapDoc": "Below this the HUD bar pulses and Gerald may say a 'mob getting close' line.",
+    "visibleOnScreenGap": 3.0,
+    "escapeGap": 12.0,
+    "_escapeGapDoc": "Gap after a successful button-mash escape (mob knocked off-screen).",
+    "mash": {
+      "_doc": "Button-mash escape (decisions A4). tapsRequired is a distance curve in endless.curves.mashTapsRequired. Fail = game over. Success = gap set to mob.escapeGap, bananas left at 1, invulnerable for successInvulnTime.",
+      "timeLimit": 3.0,
+      "decayPerSecond": 0.0,
+      "successInvulnTime": 1.0,
+      "tutorialTapsRequired": 10,
+      "tutorialTimeLimit": 4.0
+    }
+  },
+
+  "peels": {
+    "_doc": "Every banana pickup adds 1 peel. Drop-only, via the peel button. A mob that reaches a peel slips: gap grows by mobSlipGapGain over mobSlipDuration.",
+    "startCount": 0,
+    "maxCount": 5,
+    "dropCooldown": 0.5,
+    "mobSlipGapGain": 4.0,
+    "mobSlipDuration": 0.8,
+    "maxPeelsOnGround": 2
+  },
+
+  "espresso": {
+    "_doc": "Decisions C7 and A11. On pickup the game pauses for pauseTime (world and mob frozen, Gerald stands up and beats his chest), then Gerald runs upright at speedMult for duration, invincible to obstacles and the mob; the mob is pushed back to mobGapOnStart. Then speed dips to dipSpeedMult for dipHoldTime and ramps back over fastRecoveryTime (normal hit ramp is hit.speedRecoveryTime).",
+    "pauseTime": 1.0,
+    "duration": 5.0,
+    "speedMult": 1.5,
+    "mobGapOnStart": 18.0,
+    "dipSpeedMult": 0.85,
+    "dipHoldTime": 0.4,
+    "fastRecoveryTime": 0.6,
+    "postEspressoInvulnTime": 0.75,
+    "postEspressoGraceTime": 1.2,
+    "_postEspressoGraceTimeDoc": "No new obstacle may arrive within this time after espresso ends (spawner was placing for the boosted speed)."
+  },
+
+  "inventory": {
+    "_doc": "Decisions A6. Stack/overflow rules live in code; this is slot count and per-item caps. Pickup with no free slot and no matching slot still counts overflowScore at run end.",
+    "slotCount": 3,
+    "items": [
+      { "id": "trashLid", "maxStack": 3, "overflowScore": 25, "inFirstPlayable": true, "_doc": "One stack unit = one lid with lid.throwsPerLid throws." },
+      { "id": "coffeeMug", "maxStack": 5, "overflowScore": 25, "inFirstPlayable": false, "_doc": "Placeholder. Flies straight." },
+      { "id": "stapler", "maxStack": 3, "overflowScore": 25, "inFirstPlayable": false, "_doc": "Placeholder. Boomerang." },
+      { "id": "secondChance", "maxStack": 1, "overflowScore": 0, "inFirstPlayable": false, "_doc": "Placeholder. See secondChance block." }
+    ]
+  },
+
+  "lid": {
+    "_doc": "Trash can lid (decisions A7). Picked up automatically by running past an upright trash can. Thrown like a boomerang: flies straight out at Gerald's throw height, clears every obstacle with lidClears=true and every flying projectile it touches, turns at rangeM, returns to Gerald. Each throw uses 1 of throwsPerLid; the lid is destroyed after the last throw returns. Player can discard it.",
+    "throwsPerLid": 3,
+    "outSpeed": 20.0,
+    "returnSpeed": 22.0,
+    "_speedDoc": "Relative to Gerald (he keeps running).",
+    "rangeM": 11.0,
+    "throwHeight": 0.9,
+    "_throwHeightDoc": "Lid centre above Gerald's feet at release. Thrown mid-jump it flies at that height, which is how players hit high pigeons.",
+    "hitboxWidth": 0.8,
+    "hitboxHeight": 0.7,
+    "canThrowWhileInFlight": false,
+    "clearsProjectiles": true,
+    "piercing": true,
+    "autoPickup": true,
+    "canDiscard": true
+  },
+
+  "obstacles": [
+    { "id": "trashCanSpilled", "action": "jump", "widthM": 1.0, "bottomM": 0.0, "topM": 0.8, "ownSpeed": 0.0, "warningTime": 0.0, "lidClears": true, "damage": 1, "_doc": "Knocked-over trash can. Jump. Upright cans are lid pickups, not obstacles." },
+    { "id": "trashPile", "action": "jump", "widthM": 1.3, "bottomM": 0.0, "topM": 1.0, "ownSpeed": 0.0, "warningTime": 0.0, "lidClears": true, "damage": 1, "_doc": "Pile of trash bags. Jump." },
+    { "id": "chalkboardSign", "action": "jump", "widthM": 0.6, "bottomM": 0.0, "topM": 1.2, "ownSpeed": 0.0, "warningTime": 0.0, "lidClears": true, "damage": 1, "_doc": "Standing coffee-shop A-frame sign. Jump. Tallest static jump obstacle." },
+    { "id": "manhole", "action": "jump", "widthM": 1.4, "bottomM": 0.0, "topM": 0.05, "ownSpeed": 0.0, "warningTime": 0.0, "lidClears": false, "damage": 1, "_doc": "Open manhole (a hole). Jump. Running over it = hit (stumble, pass through). Lid cannot clear it." },
+    { "id": "deliveryRider", "action": "jump", "widthM": 1.7, "bottomM": 0.0, "topM": 1.3, "ownSpeed": 3.5, "warningTime": 0.5, "lidClears": true, "damage": 1, "_doc": "Bike courier riding toward Gerald (closing speed = run speed + ownSpeed). A bell icon shows at the right edge warningTime before it enters." },
+    { "id": "clothesline", "action": "slide", "widthM": 0.8, "bottomM": 1.1, "topM": 4.5, "ownSpeed": 0.0, "warningTime": 0.0, "lidClears": true, "damage": 1, "_doc": "Line with hanging laundry. Slide. Too tall to double-jump. lidClears per A7 'clears everything in front of it' (lid cuts the line)." }
+  ],
+
+  "pigeon": {
+    "_doc": "Jetpack Joyride missile pattern (decisions A8). 1) Edge marker appears and follows Gerald's centre height for trackingTime (distance curve endless.curves.pigeonTrackingTime). 2) Marker locks and flashes for lockTime. 3) Pigeon enters from spawnOffsetM past the right screen edge and flies straight at flightSpeed (ground frame, toward Gerald). Height is clamped to [minHeight, maxHeight]. Lid clears it.",
+    "lockTime": 0.5,
+    "flightSpeed": 9.0,
+    "minHeight": 0.6,
+    "maxHeight": 3.4,
+    "hitboxWidth": 0.7,
+    "hitboxHeight": 0.45,
+    "spawnOffsetM": 1.0,
+    "damage": 1,
+    "lidClears": true
+  },
+
+  "fairness": {
+    "_doc": "Spawner rules that make every obstacle clearable at the speed it appears. Formulas in docs/balance-notes.md. reactionTime is a distance curve in endless.curves.reactionTime.",
+    "visibleAheadM": 12.5,
+    "_visibleAheadMDoc": "Minimum road visible ahead of Gerald's front on a 16:9 screen (orthographic half-height 4.22 m per decision A14, Gerald at player.screenXFraction). Wider phones see more. Camera must never show less.",
+    "clearanceBufferM": 0.1,
+    "horizontalBufferM": 0.1,
+    "landingRecoveryTime": 0.1,
+    "minTimingWindow": 0.15,
+    "_minTimingWindowDoc": "Every required action must have at least this many seconds of valid press timing, even after the previous obstacle was cleared at the latest valid moment.",
+    "minCheckSpeed": 7.0,
+    "maxCheckSpeed": 17.0,
+    "pigeonClearanceTime": 1.1,
+    "_pigeonClearanceTimeDoc": "A pigeon's arrival at Gerald must be at least this far in time from any ground obstacle's arrival, both ways.",
+    "maxPigeonsInFlight": 2,
+    "minGapTimeTable": [
+      {"first": "jump", "second": "jump", "points": [{"speed": 7.0, "value": 0.9}, {"speed": 8.0, "value": 0.95}, {"speed": 9.0, "value": 0.95}, {"speed": 10.0, "value": 0.95}, {"speed": 11.0, "value": 1.0}, {"speed": 12.0, "value": 1.0}, {"speed": 13.0, "value": 1.0}, {"speed": 14.0, "value": 1.0}, {"speed": 15.0, "value": 1.0}, {"speed": 16.0, "value": 1.0}, {"speed": 17.0, "value": 1.0}]},
+      {"first": "jump", "second": "slide", "points": [{"speed": 7.0, "value": 0.85}, {"speed": 8.0, "value": 0.85}, {"speed": 9.0, "value": 0.9}, {"speed": 10.0, "value": 0.9}, {"speed": 11.0, "value": 0.9}, {"speed": 12.0, "value": 0.9}, {"speed": 13.0, "value": 0.9}, {"speed": 14.0, "value": 0.95}, {"speed": 15.0, "value": 0.95}, {"speed": 16.0, "value": 0.95}, {"speed": 17.0, "value": 0.95}]},
+      {"first": "jump", "second": "pigeon", "points": [{"speed": 7.0, "value": 0.9}, {"speed": 8.0, "value": 0.9}, {"speed": 9.0, "value": 0.9}, {"speed": 10.0, "value": 0.95}, {"speed": 11.0, "value": 0.95}, {"speed": 12.0, "value": 0.95}, {"speed": 13.0, "value": 0.95}, {"speed": 14.0, "value": 0.95}, {"speed": 15.0, "value": 1.0}, {"speed": 16.0, "value": 1.0}, {"speed": 17.0, "value": 1.0}]},
+      {"first": "slide", "second": "jump", "points": [{"speed": 7.0, "value": 0.9}, {"speed": 8.0, "value": 0.9}, {"speed": 9.0, "value": 0.9}, {"speed": 10.0, "value": 0.95}, {"speed": 11.0, "value": 0.95}, {"speed": 12.0, "value": 0.95}, {"speed": 13.0, "value": 0.95}, {"speed": 14.0, "value": 0.95}, {"speed": 15.0, "value": 0.95}, {"speed": 16.0, "value": 0.95}, {"speed": 17.0, "value": 0.95}]},
+      {"first": "slide", "second": "slide", "points": [{"speed": 7.0, "value": 0.8}, {"speed": 8.0, "value": 0.85}, {"speed": 9.0, "value": 0.85}, {"speed": 10.0, "value": 0.85}, {"speed": 11.0, "value": 0.85}, {"speed": 12.0, "value": 0.85}, {"speed": 13.0, "value": 0.85}, {"speed": 14.0, "value": 0.85}, {"speed": 15.0, "value": 0.85}, {"speed": 16.0, "value": 0.9}, {"speed": 17.0, "value": 0.9}]},
+      {"first": "slide", "second": "pigeon", "points": [{"speed": 7.0, "value": 0.85}, {"speed": 8.0, "value": 0.9}, {"speed": 9.0, "value": 0.9}, {"speed": 10.0, "value": 0.9}, {"speed": 11.0, "value": 0.9}, {"speed": 12.0, "value": 0.9}, {"speed": 13.0, "value": 0.9}, {"speed": 14.0, "value": 0.9}, {"speed": 15.0, "value": 0.9}, {"speed": 16.0, "value": 0.9}, {"speed": 17.0, "value": 0.95}]},
+      {"first": "pigeon", "second": "jump", "points": [{"speed": 7.0, "value": 0.95}, {"speed": 8.0, "value": 0.95}, {"speed": 9.0, "value": 0.95}, {"speed": 10.0, "value": 0.95}, {"speed": 11.0, "value": 0.95}, {"speed": 12.0, "value": 1.0}, {"speed": 13.0, "value": 1.0}, {"speed": 14.0, "value": 1.0}, {"speed": 15.0, "value": 1.0}, {"speed": 16.0, "value": 1.0}, {"speed": 17.0, "value": 1.0}]},
+      {"first": "pigeon", "second": "slide", "points": [{"speed": 7.0, "value": 0.9}, {"speed": 8.0, "value": 0.9}, {"speed": 9.0, "value": 0.9}, {"speed": 10.0, "value": 0.9}, {"speed": 11.0, "value": 0.9}, {"speed": 12.0, "value": 0.9}, {"speed": 13.0, "value": 0.9}, {"speed": 14.0, "value": 0.9}, {"speed": 15.0, "value": 0.9}, {"speed": 16.0, "value": 0.9}, {"speed": 17.0, "value": 0.9}]}
+    ]
+  },
+
+  "spawn": {
+    "_doc": "Chunk rules. A chunk is a short authored pattern; gaps are in seconds (time between the previous obstacle's back edge and this obstacle's front edge reaching Gerald), multiplied by the section's gapScale. The spawner converts time to metres with the current closing speed. Between chunks it adds a seam gap drawn uniformly from the section's [seamGapMin, seamGapMax]. If the no-repeat rule empties a tier's pool (early sections have few chunks), ignore no-repeat for that pick.",
+    "noRepeatWindow": 3,
+    "breatherAfterHard": true,
+    "maxHardInRow": 1,
+    "minChunksBetweenSame": 3,
+    "pickupMinSpacingM": 20.0,
+    "pickupsOnJumpArcs": true
+  },
+
+  "chunks": [
+    { "id": "E01_can", "tier": "easy", "minDistanceM": 0, "obstacles": [ { "obstacleId": "trashCanSpilled", "gapBefore": 0.0 } ] },
+    { "id": "E02_pile", "tier": "easy", "minDistanceM": 0, "obstacles": [ { "obstacleId": "trashPile", "gapBefore": 0.0 } ] },
+    { "id": "E03_can_can", "tier": "easy", "minDistanceM": 150, "obstacles": [ { "obstacleId": "trashCanSpilled", "gapBefore": 0.0 }, { "obstacleId": "trashCanSpilled", "gapBefore": 1.3 } ] },
+    { "id": "E04_sign", "tier": "easy", "minDistanceM": 400, "obstacles": [ { "obstacleId": "chalkboardSign", "gapBefore": 0.0 } ] },
+    { "id": "E05_line", "tier": "easy", "minDistanceM": 400, "obstacles": [ { "obstacleId": "clothesline", "gapBefore": 0.0 } ] },
+    { "id": "E06_manhole", "tier": "easy", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "manhole", "gapBefore": 0.0 } ] },
+    { "id": "M01_can_pile", "tier": "medium", "minDistanceM": 0, "obstacles": [ { "obstacleId": "trashCanSpilled", "gapBefore": 0.0 }, { "obstacleId": "trashPile", "gapBefore": 1.1 } ] },
+    { "id": "M02_can_line", "tier": "medium", "minDistanceM": 400, "obstacles": [ { "obstacleId": "trashCanSpilled", "gapBefore": 0.0 }, { "obstacleId": "clothesline", "gapBefore": 1.1 } ] },
+    { "id": "M03_line_sign", "tier": "medium", "minDistanceM": 400, "obstacles": [ { "obstacleId": "clothesline", "gapBefore": 0.0 }, { "obstacleId": "chalkboardSign", "gapBefore": 1.0 } ] },
+    { "id": "M04_rider", "tier": "medium", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "deliveryRider", "gapBefore": 0.0 } ] },
+    { "id": "M05_manhole_can", "tier": "medium", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "manhole", "gapBefore": 0.0 }, { "obstacleId": "trashCanSpilled", "gapBefore": 1.1 } ] },
+    { "id": "M06_pile_line_can", "tier": "medium", "minDistanceM": 400, "obstacles": [ { "obstacleId": "trashPile", "gapBefore": 0.0 }, { "obstacleId": "clothesline", "gapBefore": 1.2 }, { "obstacleId": "trashCanSpilled", "gapBefore": 1.2 } ] },
+    { "id": "H01_can_pile_sign", "tier": "hard", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "trashCanSpilled", "gapBefore": 0.0 }, { "obstacleId": "trashPile", "gapBefore": 1.0 }, { "obstacleId": "chalkboardSign", "gapBefore": 1.0 } ] },
+    { "id": "H02_line_line", "tier": "hard", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "clothesline", "gapBefore": 0.0 }, { "obstacleId": "clothesline", "gapBefore": 0.9 } ] },
+    { "id": "H03_rider_line", "tier": "hard", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "deliveryRider", "gapBefore": 0.0 }, { "obstacleId": "clothesline", "gapBefore": 1.1 } ] },
+    { "id": "H04_manhole_sign_line", "tier": "hard", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "manhole", "gapBefore": 0.0 }, { "obstacleId": "chalkboardSign", "gapBefore": 1.0 }, { "obstacleId": "clothesline", "gapBefore": 1.1 } ] },
+    { "id": "H05_rider_can", "tier": "hard", "minDistanceM": 1000, "obstacles": [ { "obstacleId": "deliveryRider", "gapBefore": 0.0 }, { "obstacleId": "trashCanSpilled", "gapBefore": 1.0 } ] },
+    { "id": "B01_breather", "tier": "breather", "minDistanceM": 0, "obstacles": [] }
+  ],
+
+  "endless": {
+    "_doc": "Endless mode, the first playable (decisions A2). No chapters: sections by distance with rising difficulty, run until caught. Speed and the per-distance rules are curves; density and content are per section (step changes at section starts).",
+    "startDistanceM": 0,
+    "sectionJitterM": 0,
+    "breatherChunkLengthTime": 2.0,
+    "curves": {
+      "speed": {
+        "_doc": "Target run speed (m/s) by distance. The mob runs at this speed.",
+        "points": [
+          { "distance": 0, "value": 9.0 },
+          { "distance": 300, "value": 9.5 },
+          { "distance": 1000, "value": 10.5 },
+          { "distance": 2000, "value": 11.8 },
+          { "distance": 3500, "value": 13.0 },
+          { "distance": 5500, "value": 14.2 },
+          { "distance": 8000, "value": 15.2 },
+          { "distance": 12000, "value": 16.0 }
+        ]
+      },
+      "reactionTime": {
+        "_doc": "Seconds the player gets from first seeing an obstacle to the last valid moment to act (decision D7 reading: 0.8 s early, 0.6 s later).",
+        "points": [
+          { "distance": 0, "value": 0.8 },
+          { "distance": 1500, "value": 0.7 },
+          { "distance": 3000, "value": 0.6 }
+        ]
+      },
+      "mobRegrowRate": {
+        "_doc": "Gap regrowth (m/s) while running clean. Slows over distance so late mistakes cost more (decisions A3).",
+        "points": [
+          { "distance": 0, "value": 1.0 },
+          { "distance": 1500, "value": 0.7 },
+          { "distance": 3500, "value": 0.45 },
+          { "distance": 6000, "value": 0.3 },
+          { "distance": 10000, "value": 0.2 }
+        ]
+      },
+      "postHitInvulnTime": {
+        "_doc": "Flashing pass-through time after a hit (decisions A5). Grows a little over the run.",
+        "points": [
+          { "distance": 0, "value": 1.0 },
+          { "distance": 3000, "value": 1.2 },
+          { "distance": 8000, "value": 1.4 }
+        ]
+      },
+      "postHitRecoveryTime": {
+        "_doc": "Recovery window after a hit: no newly spawned obstacle or pigeon may arrive at Gerald within this time (obstacles already on screen are handled by invulnerability). Grows over the run to balance the slower gap regrowth (decisions A3).",
+        "points": [
+          { "distance": 0, "value": 1.2 },
+          { "distance": 3000, "value": 1.6 },
+          { "distance": 8000, "value": 2.0 }
+        ]
+      },
+      "pigeonTrackingTime": {
+        "_doc": "Seconds the warning marker tracks Gerald's height before locking (decisions A8: 3 s early to 1.5 s later). Pigeons first appear in section 3.",
+        "points": [
+          { "distance": 0, "value": 3.0 },
+          { "distance": 1800, "value": 3.0 },
+          { "distance": 4000, "value": 2.25 },
+          { "distance": 6500, "value": 1.5 }
+        ]
+      },
+      "mashTapsRequired": {
+        "_doc": "Taps needed in mob.mash.timeLimit. Starts at 12 in 3 s (decisions A4).",
+        "points": [
+          { "distance": 0, "value": 12 },
+          { "distance": 3000, "value": 13 },
+          { "distance": 6000, "value": 14 },
+          { "distance": 10000, "value": 15 }
+        ]
+      }
+    },
+    "sections": [
+      { "index": 0, "id": "warmUp", "startM": 0, "endM": 400, "openEnded": false, "gapScale": 1.8, "seamGapMin": 1.8, "seamGapMax": 2.6, "weightEasy": 0.80, "weightMedium": 0.12, "weightHard": 0.0, "weightBreather": 0.08, "allowedObstacles": ["trashCanSpilled", "trashPile"], "pigeonsEnabled": false, "pigeonIntervalMin": 0, "pigeonIntervalMax": 0, "maxPigeonsInFlight": 0, "bananaPerKm": 6.0, "espressoPerKm": 0.0, "lidCanPerKm": 2.0 },
+      { "index": 1, "id": "sidewalk", "startM": 400, "endM": 1000, "openEnded": false, "gapScale": 1.6, "seamGapMin": 1.6, "seamGapMax": 2.3, "weightEasy": 0.55, "weightMedium": 0.35, "weightHard": 0.0, "weightBreather": 0.10, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline"], "pigeonsEnabled": false, "pigeonIntervalMin": 0, "pigeonIntervalMax": 0, "maxPigeonsInFlight": 0, "bananaPerKm": 6.0, "espressoPerKm": 0.3, "lidCanPerKm": 1.5 },
+      { "index": 2, "id": "blockParty", "startM": 1000, "endM": 1800, "openEnded": false, "gapScale": 1.45, "seamGapMin": 1.5, "seamGapMax": 2.1, "weightEasy": 0.40, "weightMedium": 0.42, "weightHard": 0.08, "weightBreather": 0.10, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": false, "pigeonIntervalMin": 0, "pigeonIntervalMax": 0, "maxPigeonsInFlight": 0, "bananaPerKm": 5.4, "espressoPerKm": 0.4, "lidCanPerKm": 1.2 },
+      { "index": 3, "id": "pigeonSquare", "startM": 1800, "endM": 2800, "openEnded": false, "gapScale": 1.3, "seamGapMin": 1.4, "seamGapMax": 2.0, "weightEasy": 0.30, "weightMedium": 0.45, "weightHard": 0.15, "weightBreather": 0.10, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": true, "pigeonIntervalMin": 14, "pigeonIntervalMax": 20, "maxPigeonsInFlight": 1, "bananaPerKm": 4.8, "espressoPerKm": 0.4, "lidCanPerKm": 1.0 },
+      { "index": 4, "id": "rushHour", "startM": 2800, "endM": 4000, "openEnded": false, "gapScale": 1.2, "seamGapMin": 1.35, "seamGapMax": 1.9, "weightEasy": 0.22, "weightMedium": 0.45, "weightHard": 0.25, "weightBreather": 0.08, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": true, "pigeonIntervalMin": 11, "pigeonIntervalMax": 16, "maxPigeonsInFlight": 1, "bananaPerKm": 4.2, "espressoPerKm": 0.35, "lidCanPerKm": 1.0 },
+      { "index": 5, "id": "uptown", "startM": 4000, "endM": 5500, "openEnded": false, "gapScale": 1.12, "seamGapMin": 1.3, "seamGapMax": 1.8, "weightEasy": 0.15, "weightMedium": 0.45, "weightHard": 0.32, "weightBreather": 0.08, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": true, "pigeonIntervalMin": 9, "pigeonIntervalMax": 14, "maxPigeonsInFlight": 1, "bananaPerKm": 3.6, "espressoPerKm": 0.3, "lidCanPerKm": 0.9 },
+      { "index": 6, "id": "longHaul", "startM": 5500, "endM": 7500, "openEnded": false, "gapScale": 1.05, "seamGapMin": 1.25, "seamGapMax": 1.7, "weightEasy": 0.10, "weightMedium": 0.42, "weightHard": 0.40, "weightBreather": 0.08, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": true, "pigeonIntervalMin": 8, "pigeonIntervalMax": 12, "maxPigeonsInFlight": 1, "bananaPerKm": 3.0, "espressoPerKm": 0.3, "lidCanPerKm": 0.8 },
+      { "index": 7, "id": "noMercy", "startM": 7500, "endM": 1000000, "openEnded": true, "gapScale": 1.0, "seamGapMin": 1.2, "seamGapMax": 1.6, "weightEasy": 0.08, "weightMedium": 0.40, "weightHard": 0.45, "weightBreather": 0.07, "allowedObstacles": ["trashCanSpilled", "trashPile", "chalkboardSign", "clothesline", "manhole", "deliveryRider"], "pigeonsEnabled": true, "pigeonIntervalMin": 7, "pigeonIntervalMax": 11, "maxPigeonsInFlight": 2, "bananaPerKm": 3.0, "espressoPerKm": 0.3, "lidCanPerKm": 0.8 }
+    ],
+    "miniBoss": {
+      "_doc": "Placeholder. Endless mini-bosses come after the first playable.",
+      "enabled": false,
+      "firstAtM": 1500,
+      "everyM": 2000,
+      "durationS": 25
+    }
+  },
+
+  "pickups": {
+    "_doc": "Per-section rates live in endless.sections (bananaPerKm, espressoPerKm, lidCanPerKm). Placement: Poisson by distance, respecting spawn.pickupMinSpacingM; never inside a post-hit recovery window's first 0.5 s.",
+    "items": [
+      { "id": "banana", "placement": "arc", "_doc": "+1 health (max 3), +1 peel (max 5), +1 banana currency." },
+      { "id": "espresso", "placement": "air", "_doc": "Triggers the espresso block. Not held in inventory." },
+      { "id": "lidCan", "placement": "ground", "_doc": "Upright trash can: auto-gives a trashLid when Gerald passes it. Not an obstacle." }
+    ],
+    "easterEggChancePerRun": 0.02
+  },
+
+  "secondChance": {
+    "_doc": "Endless has no revives; instead a second chance (decisions A1). Placeholder flags only: all off in the first playable.",
+    "adEnabled": false,
+    "adMaxPerRun": 1,
+    "storeEnabled": false,
+    "priceBananas": 0,
+    "priceGoldenBananas": 0,
+    "powerUpEnabled": false,
+    "bananasAfter": 3,
+    "mobGapAfter": 14.0,
+    "invulnAfter": 2.0
+  },
+
+  "score": {
+    "_doc": "Endless ranks by distance. Overflow item points are added at run end (decisions A6).",
+    "pointsPerMetre": 1,
+    "showScoreInFirstPlayable": false
+  },
+
+  "seed": {
+    "_doc": "One System.Random per run, seeded from runSeed. Normal runs: random 31-bit seed. Daily challenge: FNV-1a 32-bit hash of dailySalt + UTC date as yyyyMMdd, masked to 31 bits. Same seed = same chunk order, pickups and pigeon timings (as long as player choices that change timing are replayed).",
+    "dailyEnabled": false,
+    "dailySalt": "gerald-daily-",
+    "dailyDateFormat": "yyyyMMdd",
+    "hashAlgorithm": "fnv1a32"
+  },
+
+  "tutorial": {
+    "_doc": "Guided first run (~60 s). No game over: a mistake replays the step. Constant speed, no mob until its step.",
+    "speed": 8.0,
+    "obstacleGapTime": 2.5,
+    "mobAppearsAtStep": "mobMash",
+    "steps": [
+      { "id": "jumpAndDoubleJump", "repeatsToPass": 2 },
+      { "id": "slide", "repeatsToPass": 2 },
+      { "id": "lidThrow", "repeatsToPass": 1 },
+      { "id": "bananasHit", "repeatsToPass": 1 },
+      { "id": "mobMash", "repeatsToPass": 1 },
+      { "id": "peelDrop", "repeatsToPass": 1 }
+    ]
+  },
+
+  "chapters": [
+    { "id": 1, "placeholder": true, "runDistanceM": 2000, "targetTimeS": 180, "_doc": "Crazy Ape mode, after the first playable." },
+    { "id": 2, "placeholder": true, "runDistanceM": 3000, "targetTimeS": 240, "_doc": "Placeholder." },
+    { "id": 3, "placeholder": true, "runDistanceM": 4000, "targetTimeS": 315, "_doc": "Placeholder (D6 suggestion: ~5.25 min)." },
+    { "id": 4, "placeholder": true, "runDistanceM": 5000, "targetTimeS": 390, "_doc": "Placeholder." },
+    { "id": 5, "placeholder": true, "runDistanceM": 6000, "targetTimeS": 480, "_doc": "Placeholder." }
+  ],
+
+  "bosses": [
+    { "id": "wallStreetBroker", "chapter": 1, "placeholder": true, "hp": 0, "phaseThresholds": [0.66, 0.33], "attackInterval": 0.0, "powerUpDuration": 0.0 },
+    { "id": "zookeeper", "chapter": 2, "placeholder": true, "hp": 0, "phaseThresholds": [0.66, 0.33], "attackInterval": 0.0, "powerUpDuration": 0.0 },
+    { "id": "chapter3Boss", "chapter": 3, "placeholder": true, "hp": 0, "phaseThresholds": [0.66, 0.33], "attackInterval": 0.0, "powerUpDuration": 0.0 },
+    { "id": "chapter4Boss", "chapter": 4, "placeholder": true, "hp": 0, "phaseThresholds": [0.66, 0.33], "attackInterval": 0.0, "powerUpDuration": 0.0 },
+    { "id": "hundredMen", "chapter": 5, "placeholder": true, "hp": 0, "phaseThresholds": [0.66, 0.33], "attackInterval": 0.0, "powerUpDuration": 0.0 }
+  ],
+
+  "economy": {
+    "_doc": "Placeholder, held until after the first playable (decision D8). Currencies per the Lean GDD: bananas and golden bananas. No season pass.",
+    "placeholder": true,
+    "bananaCurrencyPerPickup": 1,
+    "goldenBananasPerBoss": 0,
+    "regularSkinPriceBananas": 0,
+    "throwablePriceBananas": 0,
+    "secondChancePriceBananas": 0,
+    "rewardedAdBananaCapPerChapter": 1
+  },
+
+  "debug": {
+    "_doc": "Debug and tuning tools. Turn showReadout and allowLiveEdit off for release builds.",
+    "showColliders": false,
+    "showReadout": true,
+    "allowLiveEdit": true,
+    "godMode": false,
+    "forceSeed": 0,
+    "_forceSeedDoc": "0 = random seed; any other value forces it.",
+    "startDistanceM": 0,
+    "logRuns": true,
+    "maxRunLogs": 20
+  }
 }
