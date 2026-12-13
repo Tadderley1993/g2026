@@ -44,3 +44,7 @@ Terrence's answers to docs/plans/DECISIONS.md, in his words where it matters. Th
 - Reading: the warning is an edge-of-screen marker that follows Gerald's height while tracking and locks when the pigeon commits. Our own art and sounds; mechanic only.
 
 **A9–A17:** suggestions kept as written in DECISIONS.md.
+
+## Section B (in progress)
+
+**B6. Art tools:** approved. Tripo and Blender stay manual for Terrence; the art director and animator write Blender Python render scripts. Higgsfield: Claude can run the art director's prompts itself once Terrence adds Higgsfield's full (generating) connector; until then he runs them.
