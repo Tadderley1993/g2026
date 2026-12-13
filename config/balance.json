@@ -39,7 +39,10 @@
     "mashEscapeMinBananas": 3,
     "bananaPickupHeal": 1,
     "bananaPickupPeels": 1,
-    "bananaPickupCurrency": 1
+    "bananaPickupCurrency": 1,
+    "mashEscapeMinBananasAtCatch": 2,
+    "bananasAfterEscape": 1,
+    "_catchEscapeDoc": "Added by game-script-writer 2026-12-13 for the decisions-log 'Mob catch escape' rule: a catch with at least mashEscapeMinBananasAtCatch bananas AT THE MOMENT OF THE CATCH gets the button-mash; success sets bananas to bananasAfterEscape; fewer = game over. The code no longer reads mobCatchDamage or mashEscapeMinBananas (retired; algorithm-designer may delete them)."
   },
 
   "hit": {

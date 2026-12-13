@@ -15,6 +15,12 @@ namespace Gerald.Core
         Hit,
         Caught,
         Throw,
+        /// <summary>Espresso pickup gag: world frozen ~1 s, Gerald stands and beats his chest (decisions C7).</summary>
+        EspressoChestBeat,
+        /// <summary>Upright espresso run cycle (separate cycle per C7).</summary>
+        EspressoRun,
+        /// <summary>Peel drop (short).</summary>
+        DropPeel,
     }
 
     /// <summary>

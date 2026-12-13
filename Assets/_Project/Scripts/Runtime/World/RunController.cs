@@ -20,6 +20,8 @@ namespace Gerald.World
         [SerializeField] private ChunkSpawner spawner;
         [SerializeField] private GeraldController gerald;
         [SerializeField] private bool startOnPlay = true;
+        [Tooltip("On: the RunDirector calls Step itself (pause, espresso freeze, mash). Off: steps in Update.")]
+        [SerializeField] private bool drivenExternally;
 
         private BalanceData _b;
         private double _nextMilestone;
@@ -33,7 +35,7 @@ namespace Gerald.World
         public int SectionIndex { get; private set; } = -1;
         public int Seed { get; private set; }
 
-        /// <summary>Step 3 hook: hits / espresso scale the target speed through this.</summary>
+        /// <summary>Hits and espresso scale the target speed through this (set by the RunDirector).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
         /// <summary>Whole metres run (distance counter).</summary>
@@ -70,7 +72,7 @@ namespace Gerald.World
             Debug.Log("[Run] Started endless run, seed " + seed + " at " + Distance + " m.");
         }
 
-        /// <summary>Stops the world (game over later). Gerald's controller keeps its own state.</summary>
+        /// <summary>Stops the world (game over). Gerald's controller keeps its own state.</summary>
         public void StopRun() => IsRunning = false;
 
         public void SetPaused(bool paused)
@@ -80,9 +82,11 @@ namespace Gerald.World
             GameEvents.Raise(new PauseChangedEvent { Paused = paused });
         }
 
+        public bool DrivenExternally { get => drivenExternally; set => drivenExternally = value; }
+
         private void Update()
         {
-            if (!IsRunning || IsPaused) return;
+            if (drivenExternally || !IsRunning || IsPaused) return;
             Step(Time.deltaTime);
         }
 
@@ -100,7 +104,7 @@ namespace Gerald.World
                 _nextMilestone += _b.endless.milestoneEveryM;
             }
 
-            if (spawner != null) spawner.Tick(Distance, dt);
+            if (spawner != null) spawner.Tick(Distance, dt, Speed);
         }
 
         private void UpdateSection()

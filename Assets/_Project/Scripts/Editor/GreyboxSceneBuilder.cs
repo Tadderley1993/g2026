@@ -5,6 +5,7 @@ using Gerald.Controls;
 using Gerald.Core;
 using Gerald.DebugTools;
 using Gerald.Player;
+using Gerald.RunLoop;
 using Gerald.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -14,8 +15,9 @@ namespace Gerald.EditorTools
 {
     /// <summary>
     /// Gerald > Build Greybox Scene: creates Assets/_Project/Scenes/Endless.unity from
-    /// scratch (camera, Gerald, ground, parallax bands, spawner, input, debug tools) and
-    /// puts it first in Build Settings. Idempotent: running it again overwrites the scene
+    /// scratch (camera, Gerald, ground, parallax bands, obstacle / pickup / pigeon spawners,
+    /// lids, mob, run director, uGUI screens, input, debug tools) and puts it first in
+    /// Build Settings. Idempotent: running it again overwrites the scene
     /// and reuses the generated assets, so there are never duplicates.
     ///
     /// Don't hand-edit Endless.unity: changes are lost on the next rebuild. Change this
@@ -28,7 +30,8 @@ namespace Gerald.EditorTools
         public const string DebugMaterialPath = "Assets/_Project/Art/Materials/debug_lines.mat";
 
         // Sorting orders, back to front.
-        private const int SortFar = -40, SortMid = -30, SortNear = -20, SortGround = -10, SortObstacle = 0, SortGerald = 10;
+        private const int SortFar = -40, SortMid = -30, SortNear = -20, SortGround = -10, SortObstacle = 0,
+                          SortPickup = 5, SortGerald = 10, SortMob = 12, SortProjectile = 15, SortMarker = 20;
 
         [MenuItem("Gerald/Build Greybox Scene", priority = 10)]
         public static void Build()
@@ -110,10 +113,27 @@ namespace Gerald.EditorTools
             Set(obstacle, "visual", tVisual);
             templateGo.SetActive(false);
 
+            // Delivery rider: Obstacle subclass with a bell marker for its edge warning.
+            var riderGo = new GameObject("RiderTemplate");
+            riderGo.transform.SetParent(spawnerGo.transform, false);
+            var rBox = riderGo.AddComponent<BoxCollider2D>();
+            rBox.isTrigger = true;
+            AddKinematicBody(riderGo);
+            var rider = riderGo.AddComponent<DeliveryRider>();
+            VisualSlot rVisual = AddVisual(riderGo.transform, white, Color.white, SortObstacle, Vector2.one, new Vector2(0.5f, 0.5f));
+            SpriteRenderer bell = AddSprite(riderGo.transform, "BellMarker", white, new Color(1f, 0.85f, 0.1f), SortMarker,
+                new Vector2(0.5f, 0.5f), new Vector2(0f, 1.6f));
+            bell.enabled = false;
+            Set(rider, "box", rBox);
+            Set(rider, "visual", rVisual);
+            Set(rider, "bellMarker", bell);
+            riderGo.SetActive(false);
+
             var spawner = spawnerGo.AddComponent<ChunkSpawner>();
             Set(spawner, "cameraRig", rig);
             Set(spawner, "genericTemplate", obstacle);
             Set(spawner, "activeRoot", activeRoot);
+            SetTemplateOverride(spawner, "deliveryRider", rider);
             SetTintOverrides(spawner, new[]
             {
                 ("manhole", new Color(0.1f, 0.1f, 0.12f)),
@@ -122,11 +142,76 @@ namespace Gerald.EditorTools
                 ("trashPile", new Color(0.3f, 0.35f, 0.3f)),
             });
 
+            // ---- Pickups ----
+            var pickupsGo = new GameObject("Pickups");
+            var pickupTemplateGo = new GameObject("PickupTemplate");
+            pickupTemplateGo.transform.SetParent(pickupsGo.transform, false);
+            var pickup = pickupTemplateGo.AddComponent<Pickup>();
+            VisualSlot pVisual = AddVisual(pickupTemplateGo.transform, white, Color.white, SortPickup, Vector2.one, Vector2.zero);
+            Set(pickup, "visual", pVisual);
+            pickupTemplateGo.SetActive(false);
+            var pickupSpawner = pickupsGo.AddComponent<PickupSpawner>();
+            Set(pickupSpawner, "cameraRig", rig);
+            Set(pickupSpawner, "template", pickup);
+
+            // ---- Pigeons ----
+            var pigeonsGo = new GameObject("Pigeons");
+            var pigeonTemplateGo = new GameObject("PigeonTemplate");
+            pigeonTemplateGo.transform.SetParent(pigeonsGo.transform, false);
+            var pigeon = pigeonTemplateGo.AddComponent<Pigeon>();
+            VisualSlot birdVisual = AddVisual(pigeonTemplateGo.transform, white, new Color(0.55f, 0.55f, 0.6f), SortProjectile,
+                Vector2.one, Vector2.zero);
+            SpriteRenderer pigeonMarker = AddSprite(pigeonTemplateGo.transform, "WarningMarker", white, new Color(1f, 0.2f, 0.2f),
+                SortMarker, new Vector2(0.45f, 0.45f), Vector2.zero);
+            Set(pigeon, "bird", birdVisual);
+            Set(pigeon, "marker", pigeonMarker);
+            pigeonTemplateGo.SetActive(false);
+            var pigeonSpawner = pigeonsGo.AddComponent<PigeonSpawner>();
+            Set(pigeonSpawner, "cameraRig", rig);
+            Set(pigeonSpawner, "template", pigeon);
+
+            // ---- Thrown lids ----
+            var lidsGo = new GameObject("Lids");
+            var lidTemplateGo = new GameObject("LidTemplate");
+            lidTemplateGo.transform.SetParent(lidsGo.transform, false);
+            VisualSlot lidVisual = AddVisual(lidTemplateGo.transform, white, new Color(0.7f, 0.75f, 0.78f), SortProjectile,
+                Vector2.one, Vector2.zero);
+            lidTemplateGo.SetActive(false);
+            var lids = lidsGo.AddComponent<LidThrower>();
+            Set(lids, "template", lidVisual);
+
+            // ---- Mob ----
+            var mobRoot = new GameObject("MobRoot").transform;
+            var mobGo = new GameObject("Mob");
+            mobGo.transform.SetParent(mobRoot, false);
+            var mobView = mobGo.AddComponent<MobView>();
+            VisualSlot mobVisual = AddVisual(mobGo.transform, white, new Color(0.2f, 0.2f, 0.25f), SortMob, Vector2.one, Vector2.zero);
+            SpriteRenderer peelTemplate = AddSprite(mobRoot, "PeelTemplate", white, new Color(0.95f, 0.85f, 0.2f), SortPickup,
+                Vector2.one, Vector2.zero);
+            peelTemplate.gameObject.SetActive(false);
+            Set(mobView, "mobVisual", mobVisual);
+            Set(mobView, "peelTemplate", peelTemplate);
+
             // ---- Run ----
             var runGo = new GameObject("Run");
             var run = runGo.AddComponent<RunController>();
             Set(run, "spawner", spawner);
             Set(run, "gerald", controller);
+            SetBool(run, "startOnPlay", false);
+            SetBool(run, "drivenExternally", true);
+
+            var director = runGo.AddComponent<RunDirector>();
+            Set(director, "run", run);
+            Set(director, "gerald", controller);
+            Set(director, "spawner", spawner);
+            Set(director, "pickups", pickupSpawner);
+            Set(director, "pigeons", pigeonSpawner);
+            Set(director, "lids", lids);
+            Set(director, "mobView", mobView);
+            Set(reader, "sink", director);
+
+            // ---- UI (uGUI + TextMeshPro) ----
+            GreyboxUiBuilder.Build(director, white);
 
             // ---- Parallax ----
             var parallaxRoot = new GameObject("Parallax").transform;
@@ -245,7 +330,46 @@ namespace Gerald.EditorTools
             tints[(int)VisualState.Hit] = new Color(1f, 0.15f, 0.15f);
             tints[(int)VisualState.Caught] = new Color(0.15f, 0.15f, 0.15f);
             tints[(int)VisualState.Throw] = new Color(0.4f, 0.8f, 0.4f);
+            tints[(int)VisualState.EspressoChestBeat] = new Color(0.95f, 0.95f, 0.95f);
+            tints[(int)VisualState.EspressoRun] = new Color(0.6f, 0.3f, 0.1f);
+            tints[(int)VisualState.DropPeel] = new Color(0.9f, 0.8f, 0.3f);
             return tints;
+        }
+
+        /// <summary>A plain greybox SpriteRenderer child (markers, peels): white sprite scaled to size.</summary>
+        internal static SpriteRenderer AddSprite(Transform parent, string name, Sprite white, Color tint, int sortingOrder,
+                                                 Vector2 size, Vector2 localPos)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+            go.transform.localPosition = new Vector3(localPos.x, localPos.y, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = white;
+            sr.color = tint;
+            sr.sortingOrder = sortingOrder;
+            return sr;
+        }
+
+        internal static void SetBool(Object target, string prop, bool value)
+        {
+            var so = new SerializedObject(target);
+            SerializedProperty p = Prop(so, prop);
+            if (p == null) return;
+            p.boolValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void SetTemplateOverride(ChunkSpawner spawner, string obstacleId, Obstacle template)
+        {
+            var so = new SerializedObject(spawner);
+            SerializedProperty p = Prop(so, "templateOverrides");
+            if (p == null) return;
+            p.arraySize = 1;
+            SerializedProperty e = p.GetArrayElementAtIndex(0);
+            e.FindPropertyRelative("obstacleId").stringValue = obstacleId;
+            e.FindPropertyRelative("template").objectReferenceValue = template;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetColors(Object target, string prop, Color[] colors)
@@ -274,7 +398,7 @@ namespace Gerald.EditorTools
         }
 
         /// <summary>Assigns a serialized object reference by field name; logs if the field is missing.</summary>
-        private static void Set(Object target, string prop, Object value)
+        internal static void Set(Object target, string prop, Object value)
         {
             var so = new SerializedObject(target);
             SerializedProperty p = Prop(so, prop);
@@ -283,7 +407,7 @@ namespace Gerald.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static SerializedProperty Prop(SerializedObject so, string name)
+        internal static SerializedProperty Prop(SerializedObject so, string name)
         {
             SerializedProperty p = so.FindProperty(name);
             if (p == null) Debug.LogError("[Gerald] Builder: no serialized field '" + name + "' on " + so.targetObject.GetType().Name);

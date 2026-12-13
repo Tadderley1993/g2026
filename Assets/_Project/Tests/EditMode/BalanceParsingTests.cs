@@ -92,21 +92,40 @@ namespace Gerald.Tests
             var warnings = new List<string>();
             var errors = new List<string>();
             BalanceData d = Balance.Parse("{ \"mob\": { \"startGap\": 12.0 } }", warnings, errors);
-            Assert.AreEqual(BalanceDefaults.MobEscapeUsesPreHitBananas, d.mob.escapeUsesPreHitBananas);
+            Assert.AreEqual(BalanceDefaults.HealthMashEscapeMinBananasAtCatch, d.health.mashEscapeMinBananasAtCatch);
+            Assert.AreEqual(BalanceDefaults.HealthBananasAfterEscape, d.health.bananasAfterEscape);
+            Assert.AreEqual(BalanceDefaults.PickupsAirHeightM, d.pickups.airHeightM);
             Assert.AreEqual(12f, d.mob.startGap);
             Assert.AreEqual(BalanceDefaults.CameraGroundScreenYFraction, d.camera.groundScreenYFraction);
             Assert.AreEqual(BalanceDefaults.NewParallaxBandSpeedFactors().Length, d.parallax.bandSpeedFactors.Length);
-            Assert.IsTrue(warnings.Exists(w => w.Contains("mob.escapeUsesPreHitBananas")));
+            Assert.IsTrue(warnings.Exists(w => w.Contains("health.mashEscapeMinBananasAtCatch")));
             Assert.IsNotEmpty(errors, "An almost-empty config must fail validation.");
         }
 
         [Test]
-        public void EscapeFlagCanBeTurnedOffFromJson()
+        public void RealConfigHasTheCatchEscapeKeys()
+        {
+            // Decisions log "Mob catch escape": >= 2 bananas at the catch = mash; success leaves 1.
+            Assert.AreEqual(2, _data.health.mashEscapeMinBananasAtCatch);
+            Assert.AreEqual(1, _data.health.bananasAfterEscape);
+            Assert.IsFalse(_warnings.Exists(w => w.Contains("health.mashEscapeMinBananasAtCatch")));
+            Assert.IsFalse(_warnings.Exists(w => w.Contains("health.bananasAfterEscape")));
+        }
+
+        [Test]
+        public void CatchEscapeKeysCanBeSetFromJson()
         {
             var warnings = new List<string>();
-            BalanceData d = Balance.Parse("{ \"mob\": { \"escapeUsesPreHitBananas\": false } }", warnings, null);
-            Assert.IsFalse(d.mob.escapeUsesPreHitBananas);
-            Assert.IsFalse(warnings.Exists(w => w.Contains("mob.escapeUsesPreHitBananas")));
+            BalanceData d = Balance.Parse("{ \"health\": { \"mashEscapeMinBananasAtCatch\": 3, \"bananasAfterEscape\": 2 } }", warnings, null);
+            Assert.AreEqual(3, d.health.mashEscapeMinBananasAtCatch);
+            Assert.AreEqual(2, d.health.bananasAfterEscape);
+        }
+
+        [Test]
+        public void InventoryItemsGetAKind()
+        {
+            foreach (InventoryItemDef item in _data.inventory.items)
+                Assert.IsNotEmpty(item.kind, item.id);
         }
 
         [Test]

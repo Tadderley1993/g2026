@@ -14,13 +14,36 @@ namespace Gerald.Config
     /// </summary>
     public static class BalanceDefaults
     {
-        // ---- mob ---------------------------------------------------------
+        // ---- health (catch escape, decisions log "Mob catch escape") -------
+        // Both keys are now in balance.json (added 2026-12-13); these only apply if they go missing.
+        /// <summary>health.mashEscapeMinBananasAtCatch: bananas needed at the moment of the catch for the mash.</summary>
+        public const int HealthMashEscapeMinBananasAtCatch = 2;
+
+        /// <summary>health.bananasAfterEscape: bananas left after a successful mash.</summary>
+        public const int HealthBananasAfterEscape = 1;
+
+        // ---- pickups (greybox placement) ----------------------------------
+        /// <summary>pickups.pickupSizeM. FLAG: banana / espresso pickup box size (square, metres).</summary>
+        public const float PickupsPickupSizeM = 0.6f;
+
+        /// <summary>pickups.bananaHeightM. FLAG: banana centre height above the ground (collected while running).</summary>
+        public const float PickupsBananaHeightM = 1.0f;
+
+        /// <summary>pickups.airHeightM. FLAG: centre height of "air" pickups (espresso); needs a jump.</summary>
+        public const float PickupsAirHeightM = 2.6f;
+
+        /// <summary>pickups.lidCanWidthM. FLAG: upright trash can (lid pickup) width.</summary>
+        public const float PickupsLidCanWidthM = 0.6f;
+
+        /// <summary>pickups.lidCanHeightM. FLAG: upright trash can (lid pickup) height.</summary>
+        public const float PickupsLidCanHeightM = 1.0f;
+
+        // ---- inventory -----------------------------------------------------
         /// <summary>
-        /// mob.escapeUsesPreHitBananas. FLAG: open design question (balance-notes 14.1).
-        /// true = the mash-escape check uses Gerald's bananas from before the hit that
-        /// let the mob catch him, so escapes are reachable. false = bananas at the catch.
+        /// inventory.items[].kind. FLAG: item category for the 3 slots (decisions A6).
+        /// Until the key exists: secondChance is a consumable, everything else a throwable.
         /// </summary>
-        public const bool MobEscapeUsesPreHitBananas = true;
+        public static string DefaultItemKind(string itemId) => itemId == "secondChance" ? "consumable" : "throwable";
 
         // ---- player ------------------------------------------------------
         /// <summary>
@@ -57,7 +80,14 @@ namespace Gerald.Config
         /// </summary>
         public static readonly string[] PlaceholderKeys =
         {
-            "mob.escapeUsesPreHitBananas",
+            "health.mashEscapeMinBananasAtCatch",
+            "health.bananasAfterEscape",
+            "pickups.pickupSizeM",
+            "pickups.bananaHeightM",
+            "pickups.airHeightM",
+            "pickups.lidCanWidthM",
+            "pickups.lidCanHeightM",
+            "inventory.items[].kind",
             "player.jumpOnPress",
             "endless.milestoneEveryM",
             "camera.groundScreenYFraction",

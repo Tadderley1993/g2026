@@ -13,7 +13,8 @@ namespace Gerald.DebugTools
     ///
     /// Drawn with GL lines after each camera renders (URP endCameraRendering), so it
     /// needs no LineRenderers and allocates nothing per frame.
-    /// Colours: green = Gerald, orange = obstacle trigger, cyan = solid ground.
+    /// Colours: green = Gerald, orange = obstacle trigger, cyan = solid ground,
+    /// magenta = pickups, pigeons and thrown lids (ColliderRegistry.RectSources).
     /// </summary>
     public sealed class DebugColliderOverlay : MonoBehaviour
     {
@@ -22,6 +23,8 @@ namespace Gerald.DebugTools
         [SerializeField] private Color playerColor = new Color(0.2f, 1f, 0.3f, 1f);
         [SerializeField] private Color triggerColor = new Color(1f, 0.6f, 0.1f, 1f);
         [SerializeField] private Color solidColor = new Color(0.2f, 0.9f, 1f, 1f);
+        [Tooltip("Pickups, pigeons and thrown lids (rectangle hit boxes).")]
+        [SerializeField] private Color rectColor = new Color(1f, 0.2f, 0.9f, 1f);
         [Tooltip("Object whose box is drawn in playerColor.")]
         [SerializeField] private BoxCollider2D playerBox;
 
@@ -65,6 +68,19 @@ namespace Gerald.DebugTools
                 if (b == null || !b.enabled || !b.gameObject.activeInHierarchy) continue;
                 GL.Color(b == playerBox ? playerColor : (b.isTrigger ? triggerColor : solidColor));
                 DrawBox(b);
+            }
+
+            GL.Color(rectColor);
+            var sources = ColliderRegistry.RectSources;
+            for (int i = 0; i < sources.Count; i++)
+            {
+                if (!sources[i].TryGetDebugRect(out Rect r)) continue;
+                Vector3 p0 = new Vector3(r.xMin, r.yMin, 0f), p1 = new Vector3(r.xMax, r.yMin, 0f);
+                Vector3 p2 = new Vector3(r.xMax, r.yMax, 0f), p3 = new Vector3(r.xMin, r.yMax, 0f);
+                GL.Vertex(p0); GL.Vertex(p1);
+                GL.Vertex(p1); GL.Vertex(p2);
+                GL.Vertex(p2); GL.Vertex(p3);
+                GL.Vertex(p3); GL.Vertex(p0);
             }
 
             GL.End();

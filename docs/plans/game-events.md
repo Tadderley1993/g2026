@@ -2,6 +2,7 @@
 
 Owner: game-script-writer. Code: `Assets/_Project/Scripts/Runtime/Events/GameEvents.cs` (namespace `Gerald.Events`).
 2026-12-13 · first version, Endless greybox (plan steps 0-2).
+2026-12-13 · steps 3-5: health, mob, items, pigeons, espresso, run loop. All declared events now fire; new: `ObstacleWarning`, `ThrowableCleared`, `ThrowableReturned`, `ItemDiscarded`, `InventoryOverflow`, `InvulnerableChanged`; `GameOver` payload extended.
 
 ## How to hook in
 
@@ -24,7 +25,7 @@ public sealed class JumpSounds : MonoBehaviour
 - Ids (`ObstacleId`, `ItemId`, `ChunkId`) are the exact ids from `config/balance.json`.
 - A sound and its effect should fire from the same event, so they always line up.
 
-## Live now (steps 0-2)
+## Live now (steps 0-5, Endless greybox)
 
 | Event | Payload | When it fires | Suggested sound / VFX |
 |---|---|---|---|
@@ -37,33 +38,30 @@ public sealed class JumpSounds : MonoBehaviour
 | `SlideStarted` | `Position`, `FromFastDrop` | Slide begins (from a swipe, or after a fast drop) | Scrape loop start, dust trail |
 | `SlideEnded` | `Position` | Slide finishes or a jump cancels it | Scrape loop stop |
 | `FastDropStarted` | `Position` | Swipe down in the air | Whoosh down |
-| `Throw` | `Position`, `ItemId`, `Accepted` | Throw pressed. `Accepted = false` until the inventory exists (step 3/4) | Throw whoosh only when `Accepted`; a dry "nothing" click otherwise if wanted |
-| `ObstacleSpawned` | `ObstacleId`, `TrackPosition`, `WarningTime` | An obstacle is placed off-screen right | Delivery rider bell when `WarningTime > 0` (marker UI hooks here too) |
+| `Throw` | `Position`, `ItemId`, `Accepted` | Throw pressed. `Accepted` = a lid actually left his hand | Throw whoosh when `Accepted`; dry click otherwise if wanted |
+| `ThrowableCleared` | `Position`, `ItemId`, `TargetId` (obstacle id or `pigeon`) | A thrown lid knocks out an obstacle or a flying pigeon | Clang, debris puff / feathers |
+| `ThrowableReturned` | `Position`, `ItemId`, `Destroyed` | Lid comes back. `Destroyed` = that was its 3rd throw, it breaks | Catch slap; crunch + bits when `Destroyed` |
+| `ItemDiscarded` | `ItemId` | Player pressed DROP on the current throwable | Lid clatter |
+| `InventoryOverflow` | `ItemId`, `ScoreTotal` | Pickup with no room in the 3 slots (counts toward run-end score) | Small "+score" ping |
+| `ObstacleSpawned` | `ObstacleId`, `TrackPosition`, `WarningTime` | An obstacle is placed off-screen right | Debug / logs |
+| `ObstacleWarning` | `ObstacleId`, `Height`, `LeadTime` | A delivery rider's bell marker appears at the right edge (`warningTime` before it enters) | Bike bell ring |
 | `ChunkSpawned` | `ChunkId`, `SectionIndex`, `TrackPosition` | A chunk is chosen | Debug / run logs only |
-| `PauseChanged` | `Paused` | Pause on/off | Duck music, pause loops |
+| `Hit` | `Position`, `ObstacleId` (or `pigeon`), `BananasLeft` | Obstacle or pigeon hit that cost bananas (not fired while invulnerable) | Oof, impact flash, banana pop |
+| `BananasChanged` | `Bananas`, `Max` | Health changes (hit, pickup, escape, run start) | HUD banana bounce |
+| `InvulnerableChanged` | `Invulnerable` | Post-hit / post-escape / post-espresso blinking starts or stops | Shimmer loop on/off |
+| `Pickup` | `Position`, `ItemId` (`banana`, `espresso`, `trashLid`) | Item collected (`trashLid` = passing an upright can) | Banana munch, espresso slurp, lid lift |
+| `Espresso` | `Phase`: `Pause`, `Boost`, `Dip`, `End` | `Pause` = world frozen ~1 s for the chest beat; `Boost` = upright fast run, invincible; `Dip` = boost over, slow dip; `End` = back to normal speed | Chest-beat drum + slurp, boost whoosh loop, wind-down, normal |
+| `PeelDropped` | `Position`, `PeelsLeft` | Peel dropped behind Gerald | Squelch |
+| `MobSlipped` | `Position` (x relative to Gerald) | Mob reaches a peel | Crowd yelp, thud pile-up |
+| `MobClose` | `IsClose`, `Gap` | Mob crosses `mob.closeWarningGap` either way | Crowd swell, "mob getting close" line (C8) |
+| `Caught` | `MashEscape`, `BananasLeft` | Mob reaches Gerald. `MashEscape` = he has at least `health.mashEscapeMinBananasAtCatch` (2) bananas, the mash screen follows; otherwise game over follows | Grab sound, crowd roar |
+| `MashTap` | `Taps`, `Required` | Each tap during the mash | Struggle grunt, rising pitch |
+| `Escaped` | `Success` | Mash result. Success: bananas set to 1, mob knocked back, brief invulnerability | Shove + crowd tumble / defeat sting |
+| `PigeonWarning` | `Phase`: `Tracking`, `Locked`, `Launched`; `Height` | Edge marker appears and follows Gerald's height, locks (flashes), pigeon flies | Coo / warning beep loop, lock beep, flap whoosh |
+| `GameOver` | `Distance`, `Bananas`, `Seed`, `BananasCollected`, `Score`, `NewBest`, `ByMob` | Run over (last banana to a hit, failed mash, or caught with 1) | Game-over sting, Gerald's deadpan line |
+| `PauseChanged` | `Paused` | Pause menu on/off (not the espresso freeze or mash) | Duck music, pause loops |
 
-## Declared now, raised in later steps
-
-They exist in code already so you can write and test handlers now (raise them yourself from a test component).
-
-| Event | Payload | Step | When |
-|---|---|---|---|
-| `Hit` | `Position`, `ObstacleId`, `BananasLeft` | 3 | Obstacle or pigeon hit (Gerald passes through, flashes) |
-| `BananasChanged` | `Bananas`, `Max` | 3 | Health changes (HUD) |
-| `Pickup` | `Position`, `ItemId` (`banana`, `espresso`, `trashLid`, ...) | 4 | Item collected |
-| `Espresso` | `Phase`: `Pause`, `Boost`, `Dip`, `End` | 3 | Chest-beat pause, boost, speed dip, end |
-| `PeelDropped` | `Position`, `PeelsLeft` | 3/5 | Peel dropped behind Gerald |
-| `MobClose` | `IsClose`, `Gap` | 5 | Mob crosses `mob.closeWarningGap` either way |
-| `MobSlipped` | `Position` | 5 | Mob slips on a peel |
-| `Caught` | `MashEscape`, `BananasLeft` | 5 | Mob catches Gerald; `MashEscape` = button-mash screen follows |
-| `MashTap` | `Taps`, `Required` | 5 | Each tap during the mash |
-| `Escaped` | `Success` | 5 | Mash result |
-| `PigeonWarning` | `Phase`: `Tracking`, `Locked`, `Launched`; `Height` | next task | Pigeon edge marker phases (A8) |
-| `GameOver` | `Distance`, `Bananas`, `Seed` | 5 | Run over |
-
-## Animation states (VisualSlot)
-
-The animator's states are named after `Gerald.Core.VisualState`: `Idle`, `Run`, `Jump`, `DoubleJump`, `Fall`, `FastDrop`, `Slide`, `Hit`, `Caught`, `Throw`. Put an Animator with a controller under Gerald's `Visual` slot, name the states exactly like that, and they play with no code change.
+The espresso freeze and the mash stop the world without `PauseChanged` and without touching `Time.timeScale`: the UI, audio and VFX keep running. If a loop should stop during the chest beat, use `Espresso` `Pause` / `Boost`.
 
 ## Asking for a new event
 

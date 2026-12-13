@@ -14,12 +14,36 @@ namespace Gerald.Core
         public static IReadOnlyList<BoxCollider2D> Boxes => _boxes;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics() => _boxes.Clear();
+        private static void ResetStatics()
+        {
+            _boxes.Clear();
+            _rectSources.Clear();
+        }
 
         public static void Add(BoxCollider2D box)
         {
             if (box != null && !_boxes.Contains(box)) _boxes.Add(box);
         }
+
+        /// <summary>
+        /// Things whose hit box is plain rectangle maths (pickups, pigeons, thrown lids). The
+        /// overlay draws every registered source that reports a rect this frame.
+        /// </summary>
+        public interface IDebugRectSource
+        {
+            /// <summary>World-space hit rect; false = nothing to draw now.</summary>
+            bool TryGetDebugRect(out Rect rect);
+        }
+
+        private static readonly List<IDebugRectSource> _rectSources = new List<IDebugRectSource>(16);
+        public static IReadOnlyList<IDebugRectSource> RectSources => _rectSources;
+
+        public static void AddSource(IDebugRectSource s)
+        {
+            if (s != null && !_rectSources.Contains(s)) _rectSources.Add(s);
+        }
+
+        public static void RemoveSource(IDebugRectSource s) => _rectSources.Remove(s);
 
         public static void Remove(BoxCollider2D box)
         {

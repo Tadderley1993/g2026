@@ -108,7 +108,8 @@ namespace Gerald.Config
               .Append(d.chunks.Length).Append(" chunks, ")
               .Append(d.endless.sections.Length).Append(" sections, visibleAheadM ")
               .Append(d.fairness.visibleAheadM)
-              .Append(", escapeUsesPreHitBananas ").Append(d.mob.escapeUsesPreHitBananas);
+              .Append(", mash escape at >= ").Append(d.health.mashEscapeMinBananasAtCatch)
+              .Append(" bananas (leaves ").Append(d.health.bananasAfterEscape).Append(")");
             return sb.ToString();
         }
     }

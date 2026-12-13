@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Gerald.Player
 {
     /// <summary>
-    /// Something Gerald can throw (inventory, step 3/4). Return true if a throw happened.
+    /// Something Gerald can throw (the RunDirector, backed by the inventory). Return true if a throw happened.
     /// ItemId is the inventory id from balance.json (e.g. "trashLid").
     /// </summary>
     public interface IThrowHandler
@@ -51,14 +51,35 @@ namespace Gerald.Player
         private float _slideTimer;
         private bool _fastDropping;
 
-        private float _overrideTimer;          // Hit / Caught visuals hold for a while
+        private float _overrideTimer;          // Hit / Throw visuals show for a while
         private VisualState _overrideState;
+        private bool _holding;                 // Caught / chest beat: held until released
+        private VisualState _holdState;
+        private bool _espressoStyle;           // upright espresso run cycle
 
         /// <summary>Set by the inventory later. Null = nothing to throw.</summary>
         public IThrowHandler ThrowHandler { get; set; }
 
         /// <summary>False while menus, the mash screen or cutscenes own the input.</summary>
         public bool AcceptsInput { get; set; } = true;
+
+        /// <summary>On: the RunDirector calls Tick (so pause / espresso freeze / mash stop Gerald too).</summary>
+        public bool DrivenExternally { get; set; }
+
+        /// <summary>Hit box in world space (Gerald's centre is x = 0, ground y = 0). Shrinks while sliding.</summary>
+        public Rect HitRect
+        {
+            get
+            {
+                BoxCollider2D b = mover.Box;
+                Vector2 size = b.size;
+                Vector3 p = transform.position;
+                return new Rect(p.x + b.offset.x - size.x * 0.5f, p.y + b.offset.y - size.y * 0.5f, size.x, size.y);
+            }
+        }
+
+        /// <summary>Centre height of the box (pigeons track this).</summary>
+        public float CentreY => transform.position.y + mover.Box.offset.y;
 
         public bool IsGrounded => mover.IsGrounded;
         public bool IsSliding => _sliding;
@@ -84,7 +105,10 @@ namespace Gerald.Player
             if (mover != null) ColliderRegistry.Remove(mover.Box);
         }
 
-        private void Start() => ResetForRun();
+        private void Start()
+        {
+            if (!DrivenExternally) ResetForRun(); // the RunDirector resets Gerald itself
+        }
 
         /// <summary>Reads movement values. Call again after a live balance edit.</summary>
         public void ApplyConfig(PlayerConfig cfg)
@@ -106,6 +130,10 @@ namespace Gerald.Player
             _slideLow = false;
             _fastDropping = false;
             _overrideTimer = 0f;
+            _holding = false;
+            _espressoStyle = false;
+            AcceptsInput = true;
+            if (visual != null) visual.SetVisible(true);
             SetStanding();
             mover.SnapToGround();
             UpdateVisual();
@@ -131,7 +159,7 @@ namespace Gerald.Player
                     DoThrow();
                     break;
                 case PlayerIntent.DropPeel:
-                    // Peels arrive with health (step 3/5).
+                    // Handled by the RunDirector (peels belong to health and the mob).
                     break;
             }
         }
@@ -202,10 +230,10 @@ namespace Gerald.Player
         }
 
         // ------------------------------------------------------------------
-        // Step 3/5 hooks: visuals only for now
+        // Visual hooks used by the RunDirector
         // ------------------------------------------------------------------
 
-        /// <summary>Show the hit state for a while (damage logic comes in step 3).</summary>
+        /// <summary>Show a state for a while (Hit, Throw, DropPeel).</summary>
         public void ShowOverride(VisualState state, float seconds)
         {
             _overrideState = state;
@@ -213,11 +241,35 @@ namespace Gerald.Player
             UpdateVisual();
         }
 
+        /// <summary>Hold a state until ReleaseHold (Caught during the mash, EspressoChestBeat). Works while not ticking.</summary>
+        public void Hold(VisualState state)
+        {
+            _holding = true;
+            _holdState = state;
+            UpdateVisual();
+        }
+
+        public void ReleaseHold()
+        {
+            _holding = false;
+            UpdateVisual();
+        }
+
+        /// <summary>On = the upright espresso run cycle replaces Run.</summary>
+        public void SetEspressoStyle(bool on)
+        {
+            _espressoStyle = on;
+            UpdateVisual();
+        }
+
         // ------------------------------------------------------------------
         // Simulation
         // ------------------------------------------------------------------
 
-        private void Update() => Tick(Time.deltaTime);
+        private void Update()
+        {
+            if (!DrivenExternally) Tick(Time.deltaTime);
+        }
 
         /// <summary>One simulation step. Public so PlayMode tests can step it by hand.</summary>
         public void Tick(float dt)
@@ -291,8 +343,9 @@ namespace Gerald.Player
         {
             if (visual == null) return;
             VisualState s;
-            if (_overrideTimer > 0f) s = _overrideState;
-            else if (mover.IsGrounded) s = _sliding ? VisualState.Slide : VisualState.Run;
+            if (_holding) s = _holdState;
+            else if (_overrideTimer > 0f) s = _overrideState;
+            else if (mover.IsGrounded) s = _sliding ? VisualState.Slide : (_espressoStyle ? VisualState.EspressoRun : VisualState.Run);
             else if (_fastDropping) s = VisualState.FastDrop;
             else if (mover.VerticalVelocity > 0f) s = _usedDoubleJump ? VisualState.DoubleJump : VisualState.Jump;
             else s = VisualState.Fall;

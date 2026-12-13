@@ -42,6 +42,10 @@ namespace Gerald.Config
             if (c.pigeonTrackingTime == null) c.pigeonTrackingTime = new CurveData();
             if (c.mashTapsRequired == null) c.mashTapsRequired = new CurveData();
             if (d.pickups == null) d.pickups = new PickupsConfig();
+            if (d.pickups.items == null) d.pickups.items = new PickupDef[0];
+            for (int i = 0; i < d.inventory.items.Length; i++)
+                if (d.inventory.items[i] != null && string.IsNullOrEmpty(d.inventory.items[i].kind))
+                    d.inventory.items[i].kind = BalanceDefaults.DefaultItemKind(d.inventory.items[i].id);
             if (d.secondChance == null) d.secondChance = new SecondChanceConfig();
             if (d.score == null) d.score = new ScoreConfig();
             if (d.seed == null) d.seed = new SeedConfig();
@@ -70,6 +74,24 @@ namespace Gerald.Config
                 errors.Add("player.screenXFraction must be between 0 and 1 (is " + p.screenXFraction + ").");
 
             Positive(d.fairness.visibleAheadM, "fairness.visibleAheadM", errors);
+
+            // Step 3-5 values the run loop can't work without.
+            Positive(d.health.maxBananas, "health.maxBananas", errors);
+            Positive(d.health.startBananas, "health.startBananas", errors);
+            if (d.health.mashEscapeMinBananasAtCatch < 1)
+                errors.Add("health.mashEscapeMinBananasAtCatch must be at least 1 (is " + d.health.mashEscapeMinBananasAtCatch + ").");
+            if (d.health.bananasAfterEscape < 1 || d.health.bananasAfterEscape > d.health.maxBananas)
+                errors.Add("health.bananasAfterEscape must be 1..maxBananas (is " + d.health.bananasAfterEscape + ").");
+            Positive(d.mob.maxGap, "mob.maxGap", errors);
+            Positive(d.mob.mash.timeLimit, "mob.mash.timeLimit", errors);
+            Positive(d.espresso.duration, "espresso.duration", errors);
+            Positive(d.inventory.slotCount, "inventory.slotCount", errors);
+            Positive(d.lid.throwsPerLid, "lid.throwsPerLid", errors);
+            Positive(d.lid.outSpeed, "lid.outSpeed", errors);
+            Positive(d.lid.returnSpeed, "lid.returnSpeed", errors);
+            Positive(d.lid.rangeM, "lid.rangeM", errors);
+            Positive(d.pigeon.flightSpeed, "pigeon.flightSpeed", errors);
+            if (d.pigeon.maxHeight < d.pigeon.minHeight) errors.Add("pigeon.maxHeight must be >= pigeon.minHeight.");
 
             var curves = d.endless.curves;
             CurveOk(curves.speed, "endless.curves.speed", true, errors);

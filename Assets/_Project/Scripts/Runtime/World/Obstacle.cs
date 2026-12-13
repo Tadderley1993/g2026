@@ -20,15 +20,26 @@ namespace Gerald.World
         public int SectionIndex;
     }
 
+    /// <summary>Per-frame data the spawner hands every active obstacle (no allocation).</summary>
+    public struct ObstacleTickContext
+    {
+        public float Dt;
+        public double RunDistance;
+        /// <summary>Gerald's actual speed this frame (m/s): how fast the world scrolls.</summary>
+        public float RunSpeed;
+        /// <summary>World x of the right screen edge (Gerald's centre is x = 0).</summary>
+        public float RightEdgeX;
+    }
+
     /// <summary>
     /// A greybox obstacle: a trigger box sized from balance.json, tagged with its id and
     /// action. Pooled per obstacle id by the ChunkSpawner, which calls Tick each frame
     /// (no Update per obstacle).
     ///
-    /// Behaviour hooks for the next task: subclass and override OnSpawn / Tick /
-    /// OnDespawn, then register the subclass template for its id on the spawner
-    /// (e.g. DeliveryRider moving at ownSpeed with a bell warning, Pigeon tracking).
-    /// Collision/damage is step 3 (the player queries obstacle boxes).
+    /// Behaviour hooks: subclass and override OnSpawn / Tick / OnDespawn, then register the
+    /// subclass template for its id on the spawner (DeliveryRider does this).
+    /// Collision: the RunDirector tests HitRect against Gerald's box each frame (plain
+    /// rectangle maths, no physics callbacks). A hit or a lid clears IsActiveHazard.
     /// </summary>
     [RequireComponent(typeof(BoxCollider2D))]
     public class Obstacle : MonoBehaviour, IPoolable
@@ -46,8 +57,15 @@ namespace Gerald.World
         /// <summary>World x of the front edge relative to Gerald's centre (x = 0).</summary>
         public float LocalX { get; protected set; }
 
-        /// <summary>Spawner sets this false after a lid clears it, a hit, etc. (later steps).</summary>
+        /// <summary>False once it has hit Gerald, been passed through, or been cleared by a lid.</summary>
         public bool IsActiveHazard { get; set; } = true;
+
+        /// <summary>True after a lid knocked it out (it is hidden).</summary>
+        public bool IsCleared { get; private set; }
+
+        /// <summary>Hit box in Gerald-relative world space (x from Gerald's centre, y from the ground).</summary>
+        public Rect HitRect => Def == null ? default
+            : new Rect(LocalX, transform.localPosition.y + Def.bottomM, Def.widthM, Def.topM - Def.bottomM);
 
         public BoxCollider2D Box => box;
         public float Width => Def != null ? Def.widthM : 0f;
@@ -80,22 +98,35 @@ namespace Gerald.World
         {
             TrackPosition = ctx.TrackPosition;
             IsActiveHazard = true;
+            IsCleared = false;
+            if (visual != null) visual.SetVisible(true);
             Place(ctx.RunDistance);
         }
 
         /// <summary>Hook: every frame while active. Base just scrolls with the world.</summary>
-        public virtual void Tick(float dt, double runDistance)
+        public virtual void Tick(in ObstacleTickContext ctx)
         {
-            Place(runDistance);
+            Place(ctx.RunDistance);
+        }
+
+        /// <summary>Knocked out by a lid: stops being a hazard and hides. Stays pooled until it scrolls off.</summary>
+        public virtual void Clear()
+        {
+            IsActiveHazard = false;
+            IsCleared = true;
+            if (visual != null) visual.SetVisible(false);
         }
 
         /// <summary>Hook: going back to the pool.</summary>
         public virtual void OnDespawn() { }
 
         /// <summary>Static placement: x = trackPosition - run distance (Gerald's centre is x = 0).</summary>
-        protected void Place(double runDistance)
+        protected void Place(double runDistance) => SetLocalX((float)(TrackPosition - runDistance));
+
+        /// <summary>Moves the front edge to x (Gerald-relative). Moving obstacles call this directly.</summary>
+        protected void SetLocalX(float x)
         {
-            LocalX = (float)(TrackPosition - runDistance);
+            LocalX = x;
             Transform t = transform;
             Vector3 p = t.localPosition;
             p.x = LocalX;

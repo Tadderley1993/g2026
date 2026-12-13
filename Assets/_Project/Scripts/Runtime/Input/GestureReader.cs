@@ -31,10 +31,10 @@ namespace Gerald.Controls
         [SerializeField] private bool keyboardFallback = true;
 
         /// <summary>
-        /// Screen-pixel rects (y up) that swallow touches: on-screen buttons register
-        /// theirs here so a throw-button press never also jumps.
+        /// On-screen buttons (UiTouchBlocker) register their RectTransforms here so a touch
+        /// that starts on a button never also jumps. Screen Space Overlay canvas assumed.
         /// </summary>
-        public static readonly List<Rect> UiBlockers = new List<Rect>(8);
+        public static readonly List<RectTransform> UiBlockers = new List<RectTransform>(8);
 
         private IPlayerIntentSink _sink;
         private GestureTracker _tracker;
@@ -121,7 +121,10 @@ namespace Gerald.Controls
         private static bool IsBlocked(Vector2 screenPos)
         {
             for (int i = 0; i < UiBlockers.Count; i++)
-                if (UiBlockers[i].Contains(screenPos)) return true;
+            {
+                RectTransform rt = UiBlockers[i];
+                if (rt != null && RectTransformUtility.RectangleContainsScreenPoint(rt, screenPos, null)) return true;
+            }
             return false;
         }
     }

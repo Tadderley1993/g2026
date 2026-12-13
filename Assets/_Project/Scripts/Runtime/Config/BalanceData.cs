@@ -79,11 +79,18 @@ namespace Gerald.Config
         public int maxBananas;
         public int startBananas;
         public int obstacleDamage;
+        /// <summary>RETIRED: the catch no longer deducts bananas (decisions log, "Mob catch escape"). Not read by code.</summary>
         public int mobCatchDamage;
+        /// <summary>RETIRED: replaced by mashEscapeMinBananasAtCatch. Not read by code.</summary>
         public int mashEscapeMinBananas;
         public int bananaPickupHeal;
         public int bananaPickupPeels;
         public int bananaPickupCurrency;
+
+        /// <summary>A catch with at least this many bananas at the moment of the catch gets the button-mash; fewer = game over.</summary>
+        public int mashEscapeMinBananasAtCatch = BalanceDefaults.HealthMashEscapeMinBananasAtCatch;
+        /// <summary>Bananas Gerald has after a successful mash escape.</summary>
+        public int bananasAfterEscape = BalanceDefaults.HealthBananasAfterEscape;
     }
 
     [Serializable]
@@ -106,11 +113,6 @@ namespace Gerald.Config
         public float visibleOnScreenGap;
         public float escapeGap;
         public MashConfig mash = new MashConfig();
-
-        // PLACEHOLDER (open design question, balance-notes section 14.1):
-        // true = a catch judges the mash escape on the banana count from BEFORE
-        // the hit that let the mob catch up. Default from BalanceDefaults.
-        public bool escapeUsesPreHitBananas = BalanceDefaults.MobEscapeUsesPreHitBananas;
     }
 
     [Serializable]
@@ -162,6 +164,8 @@ namespace Gerald.Config
         public int maxStack;
         public int overflowScore;
         public bool inFirstPlayable;
+        /// <summary>PLACEHOLDER key: "throwable", "consumable" or "weapon". Empty = BalanceDefaults.DefaultItemKind(id).</summary>
+        public string kind = "";
     }
 
     [Serializable]
@@ -335,6 +339,13 @@ namespace Gerald.Config
     {
         public PickupDef[] items = new PickupDef[0];
         public float easterEggChancePerRun;
+
+        // PLACEHOLDERS (not in balance.json v1): greybox pickup sizes and heights. See BalanceDefaults.
+        public float pickupSizeM = BalanceDefaults.PickupsPickupSizeM;
+        public float bananaHeightM = BalanceDefaults.PickupsBananaHeightM;
+        public float airHeightM = BalanceDefaults.PickupsAirHeightM;
+        public float lidCanWidthM = BalanceDefaults.PickupsLidCanWidthM;
+        public float lidCanHeightM = BalanceDefaults.PickupsLidCanHeightM;
     }
 
     [Serializable]

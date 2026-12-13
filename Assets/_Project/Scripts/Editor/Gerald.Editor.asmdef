@@ -3,7 +3,9 @@
     "rootNamespace": "Gerald.EditorTools",
     "references": [
         "Gerald.Runtime",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [
         "Editor"

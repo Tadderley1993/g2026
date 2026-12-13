@@ -44,7 +44,7 @@ namespace Gerald.Events
     /// <summary>A chunk was chosen. Useful for run logs and debugging seeds.</summary>
     public struct ChunkSpawnedEvent { public string ChunkId; public int SectionIndex; public float TrackPosition; }
 
-    // ---- Declared now so sound/VFX can wire up; raised from later steps ----
+    // ---- Steps 3-5: health, items, mob, run loop ----
 
     /// <summary>Step 3. Obstacle or pigeon hit.</summary>
     public struct HitEvent { public Vector2 Position; public string ObstacleId; public int BananasLeft; }
@@ -78,13 +78,35 @@ namespace Gerald.Events
 
     public enum EspressoPhase { Pause, Boost, Dip, End }
 
-    /// <summary>Next task. Pigeon warning marker phases.</summary>
+    /// <summary>Pigeon warning marker phases (Tracking, Locked) and launch.</summary>
     public struct PigeonWarningEvent { public PigeonPhase Phase; public float Height; }
 
     public enum PigeonPhase { Tracking, Locked, Launched }
 
-    /// <summary>Step 5. Run over.</summary>
-    public struct GameOverEvent { public float Distance; public int Bananas; public int Seed; }
+    /// <summary>Run over. Bananas = health left (0 or the count at a failed catch); BananasCollected = currency this run.</summary>
+    public struct GameOverEvent
+    {
+        public float Distance; public int Bananas; public int Seed;
+        public int BananasCollected; public int Score; public bool NewBest; public bool ByMob;
+    }
+
+    /// <summary>A moving obstacle's edge warning appeared (delivery rider bell). Height = marker centre.</summary>
+    public struct ObstacleWarningEvent { public string ObstacleId; public float Height; public float LeadTime; }
+
+    /// <summary>A thrown item knocked out an obstacle or a pigeon. TargetId = obstacle id or "pigeon".</summary>
+    public struct ThrowableClearedEvent { public Vector2 Position; public string ItemId; public string TargetId; }
+
+    /// <summary>A boomerang throwable came back. Destroyed = that was its last throw (lid breaks).</summary>
+    public struct ThrowableReturnedEvent { public Vector2 Position; public string ItemId; public bool Destroyed; }
+
+    /// <summary>Player dropped the current throwable from the inventory.</summary>
+    public struct ItemDiscardedEvent { public string ItemId; }
+
+    /// <summary>Pickup that found no room in the inventory (counts for run-end score).</summary>
+    public struct InventoryOverflowEvent { public string ItemId; public int ScoreTotal; }
+
+    /// <summary>Gerald became invulnerable (post-hit, escape, espresso end) or stopped being.</summary>
+    public struct InvulnerableChangedEvent { public bool Invulnerable; }
 
     /// <summary>Paused / resumed (menus, espresso freeze).</summary>
     public struct PauseChangedEvent { public bool Paused; }
@@ -123,6 +145,12 @@ namespace Gerald.Events
         public static event Action<PigeonWarningEvent> PigeonWarning;
         public static event Action<GameOverEvent> GameOver;
         public static event Action<PauseChangedEvent> PauseChanged;
+        public static event Action<ObstacleWarningEvent> ObstacleWarning;
+        public static event Action<ThrowableClearedEvent> ThrowableCleared;
+        public static event Action<ThrowableReturnedEvent> ThrowableReturned;
+        public static event Action<ItemDiscardedEvent> ItemDiscarded;
+        public static event Action<InventoryOverflowEvent> InventoryOverflow;
+        public static event Action<InvulnerableChangedEvent> InvulnerableChanged;
 
         public static void Raise(in RunStartedEvent e) => RunStarted?.Invoke(e);
         public static void Raise(in SectionStartedEvent e) => SectionStarted?.Invoke(e);
@@ -149,6 +177,12 @@ namespace Gerald.Events
         public static void Raise(in PigeonWarningEvent e) => PigeonWarning?.Invoke(e);
         public static void Raise(in GameOverEvent e) => GameOver?.Invoke(e);
         public static void Raise(in PauseChangedEvent e) => PauseChanged?.Invoke(e);
+        public static void Raise(in ObstacleWarningEvent e) => ObstacleWarning?.Invoke(e);
+        public static void Raise(in ThrowableClearedEvent e) => ThrowableCleared?.Invoke(e);
+        public static void Raise(in ThrowableReturnedEvent e) => ThrowableReturned?.Invoke(e);
+        public static void Raise(in ItemDiscardedEvent e) => ItemDiscarded?.Invoke(e);
+        public static void Raise(in InventoryOverflowEvent e) => InventoryOverflow?.Invoke(e);
+        public static void Raise(in InvulnerableChangedEvent e) => InvulnerableChanged?.Invoke(e);
 
         /// <summary>
         /// Drops every subscriber. Runs automatically at play start (domain reload may be
@@ -165,6 +199,8 @@ namespace Gerald.Events
             MobClose = null; Caught = null; MashTap = null; Escaped = null;
             PeelDropped = null; MobSlipped = null; Espresso = null;
             PigeonWarning = null; GameOver = null; PauseChanged = null;
+            ObstacleWarning = null; ThrowableCleared = null; ThrowableReturned = null;
+            ItemDiscarded = null; InventoryOverflow = null; InvulnerableChanged = null;
         }
     }
 }
