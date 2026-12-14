@@ -66,6 +66,11 @@ namespace Gerald.EditorTools
             for (int i = 0; i < bananas.Length; i++)
                 bananas[i] = Img(hudSafe, "Banana_" + i, new Color(1f, 0.85f, 0.15f), new Vector2(0f, 1f), new Vector2(0f, 1f),
                     new Vector2(30 + i * 90, -30), new Vector2(70, 70), false);
+            // Banana count as a number, right of the icons ("3 / 3").
+            TMP_Text bananaCount = Txt(hudSafe, "BananaCount", "3 / 3", 56, TextAlignmentOptions.Left, new Color(1f, 0.85f, 0.15f),
+                new Vector2(0f, 1f), new Vector2(220, 80));
+            bananaCount.rectTransform.pivot = new Vector2(0f, 1f);
+            bananaCount.rectTransform.anchoredPosition = new Vector2(30 + 3 * 90 + 10, -25);
 
             // Mob distance bar, top centre (Terrence: at the TOP). Gerald at the right end; the mob marker slides toward him.
             Image mobBack = Img(hudSafe, "MobBar", new Color(0f, 0f, 0f, 0.45f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
@@ -91,12 +96,16 @@ namespace Gerald.EditorTools
             espFill.fillAmount = 1f;
 
             // Distance, top-right (left of pause).
-            TMP_Text distance = Txt(hudSafe, "Distance", "0 m", 56, TextAlignmentOptions.Right, Color.white,
+            TMP_Text distance = Txt(hudSafe, "Distance", "0 m", 72, TextAlignmentOptions.Right, Color.white,
                 new Vector2(1f, 1f), new Vector2(400, 80));
             distance.rectTransform.pivot = new Vector2(1f, 1f);
             distance.rectTransform.anchoredPosition = new Vector2(-150, -25);
 
             // Pause button, top-right corner.
+            // Debug: TEST CATCH (hidden unless debug.allowLiveEdit). Forces a mob catch to try the mash escape.
+            Button debugCatch = Btn(hudSafe, "DebugCatch", "TEST CATCH", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(0, 30), new Vector2(260, 70));
+
             Button pause = Btn(hudSafe, "Pause", "II", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30, -25), new Vector2(90, 90));
 
             // Inventory slots, bottom centre.
@@ -159,6 +168,8 @@ namespace Gerald.EditorTools
             GreyboxSceneBuilder.Set(ui, "gameOverScreen", over);
             SetArray(ui, "bananaIcons", bananas);
             GreyboxSceneBuilder.Set(ui, "distanceText", distance);
+            GreyboxSceneBuilder.Set(ui, "bananaCountText", bananaCount);
+            GreyboxSceneBuilder.Set(ui, "debugCatchButton", debugCatch);
             GreyboxSceneBuilder.Set(ui, "mobMarker", mobMarker.rectTransform);
             GreyboxSceneBuilder.Set(ui, "mobBarBack", mobBack);
             GreyboxSceneBuilder.Set(ui, "espressoMeter", espBack.gameObject);

@@ -16,14 +16,14 @@ Keys: **Space** jump, **Down** slide, **F** throw, **P** drop peel, **C** show h
 - [ ] 6. Press **Space**. Expect: the run starts, the road scrolls, the distance counts up top-right.
 - [ ] 7. Space = jump; Space again in the air = a second, smaller jump (only one). Down on the ground = Gerald gets short for about half a second.
 - [ ] 8. Press **C**. Expect: coloured outlines around Gerald (green), obstacles (orange) and pickups (pink). Press C again to hide them.
-- [ ] 9. Run into an obstacle. Expect: one yellow banana top-left goes grey, Gerald flashes red, slows down, then blinks. Hitting things while blinking does nothing.
+- [ ] 9. Run into an obstacle. Expect: one yellow banana top-left goes grey and the number next to it drops (3 / 3 → 2 / 3), Gerald flashes red, slows down, then blinks. Hitting things while blinking does nothing.
 - [ ] 10. Watch the red marker on the "MOB" bar at the top: after a hit it moves right; when you run clean it drifts back left.
 - [ ] 11. Run past a grey upright can. Expect: a THROW button bottom-right. Press **F**: a lid flies right and comes back.
 - [ ] 12. Get hit 3 times. Expect: a "Caught." screen with distance, best and bananas, and a Retry button.
 - [ ] 13. Click **Retry** 10 times in a row (play a few seconds each time). Expect: instant restarts, no red errors, no yellow "[Pool] ... ran dry" warnings.
 - [ ] 14. Click the **II** pause button top-right. Expect: everything freezes. Resume continues; Restart starts a new run.
 - [ ] 15. Stop Play, then Play again. Expect: the title shows your best distance from before.
-- [ ] 16. Optional: if you get caught by the mob with 2 or 3 bananas, a "TAP TAP TAP!" screen appears. Hammer Space 12 times in 3 seconds to escape.
+- [ ] 16. Press **M** (or the **TEST CATCH** button at the bottom of the screen) to make the mob catch Gerald on the spot. With 2 or 3 bananas: a "TAP TAP TAP!" screen appears; hammer Space (or tap) 12 times in 3 seconds. Success: you keep running with 1 banana. Fail, or caught with 1 banana: "Caught." screen.
 
 ## C. Unity Remote 5 on the iPhone 15
 - [ ] 17. Install **Unity Remote 5** from the App Store. On Windows, install **Apple Devices** (or iTunes) so the PC sees the phone. Plug in the cable and tap "Trust".

@@ -33,6 +33,10 @@ namespace Gerald.UI
         [SerializeField] private Color bananaFull = new Color(1f, 0.85f, 0.15f);
         [SerializeField] private Color bananaEmpty = new Color(0.25f, 0.25f, 0.25f, 0.6f);
         [SerializeField] private TMP_Text distanceText;
+        [Tooltip("Banana count as a number next to the icons, e.g. \"3 / 3\".")]
+        [SerializeField] private TMP_Text bananaCountText;
+        [Tooltip("Debug: forces a mob catch (only shown when debug.allowLiveEdit is on).")]
+        [SerializeField] private Button debugCatchButton;
         [SerializeField] private RectTransform mobMarker;
         [SerializeField] private Image mobBarBack;
         [SerializeField] private Color mobBarNormal = new Color(0f, 0f, 0f, 0.45f);
@@ -83,10 +87,20 @@ namespace Gerald.UI
             if (throwButton != null) throwButton.Pressed += director.ThrowPressed;
             if (peelButton != null) peelButton.Pressed += director.PeelPressed;
             if (discardButton != null) discardButton.Pressed += director.DiscardPressed;
+            if (debugCatchButton != null)
+            {
+                bool allowed = Config.Balance.Data != null && Config.Balance.Data.debug != null && Config.Balance.Data.debug.allowLiveEdit;
+                debugCatchButton.gameObject.SetActive(allowed);
+                if (allowed) debugCatchButton.onClick.AddListener(director.DebugForceCatch);
+            }
         }
 
         private void LateUpdate()
         {
+            // Debug: M forces a mob catch in the editor (DebugForceCatch checks allowLiveEdit itself).
+            UnityEngine.InputSystem.Keyboard kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.mKey.wasPressedThisFrame) director.DebugForceCatch();
+
             RunState s = director.State;
             if (s != _shownState) ShowScreens(s);
 
@@ -146,6 +160,7 @@ namespace Gerald.UI
             if (h.Bananas != _bananas)
             {
                 _bananas = h.Bananas;
+                if (bananaCountText != null) bananaCountText.SetText("{0} / {1}", h.Bananas, h.MaxBananas);
                 for (int i = 0; i < bananaIcons.Length; i++)
                 {
                     if (bananaIcons[i] == null) continue;

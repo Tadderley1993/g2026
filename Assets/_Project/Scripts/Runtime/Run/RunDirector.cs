@@ -355,6 +355,18 @@ namespace Gerald.RunLoop
         // Catch and mash (decisions log "Mob catch escape")
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Debug only (debug.allowLiveEdit): the mob catches Gerald right now, so the catch and the
+        /// button-mash escape can be tested without playing until it happens. Key M or the TEST CATCH button.
+        /// </summary>
+        public void DebugForceCatch()
+        {
+            if (_b == null || _b.debug == null || !_b.debug.allowLiveEdit) return;
+            if (State != RunState.Running) return;
+            Mob.SetGap(0f);
+            OnCaught();
+        }
+
         private void OnCaught()
         {
             CatchOutcome outcome = Health.ResolveCatch();
