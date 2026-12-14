@@ -65,9 +65,17 @@
     "escapeGap": 12.0,
     "_escapeGapDoc": "Gap after a successful button-mash escape (mob knocked off-screen).",
     "mash": {
-      "_doc": "Button-mash escape (decisions A4). tapsRequired is a distance curve in endless.curves.mashTapsRequired. Fail = game over. Success = gap set to mob.escapeGap, bananas left at 1, invulnerable for successInvulnTime.",
+      "_doc": "Button-mash escape (decisions A4, tightened 2026-12-14). Taps, time limit and too-slow gap are distance curves in endless.curves (mashTapsRequired, mashTimeLimit, mashMaxTapGap), made harder per earlier escape this run. Fail (time out or tapping too slowly) = game over. Success = gap set to mob.escapeGap, bananas left at 1, invulnerable for successInvulnTime.",
       "timeLimit": 3.0,
+      "_timeLimitDoc": "Fallback only; the live value comes from endless.curves.mashTimeLimit.",
       "decayPerSecond": 0.0,
+      "extraTapsPerEscape": 2,
+      "timeScalePerEscape": 0.92,
+      "tapGapScalePerEscape": 0.92,
+      "minTimeLimit": 1.8,
+      "minMaxTapGap": 0.25,
+      "firstTapGrace": 0.75,
+      "_escapeScalingDoc": "Each earlier escape this run: +extraTapsPerEscape taps, time limit and max tap gap multiplied by their scale (floored at minTimeLimit / minMaxTapGap).",
       "successInvulnTime": 1.0,
       "tutorialTapsRequired": 10,
       "tutorialTimeLimit": 4.0
@@ -269,12 +277,31 @@
         ]
       },
       "mashTapsRequired": {
-        "_doc": "Taps needed in mob.mash.timeLimit. Starts at 12 in 3 s (decisions A4).",
+        "_doc": "Taps needed at the catch distance (rounded up), before the per-escape add (mob.mash.extraTapsPerEscape). 2026-12-14: Terrence wants more taps, faster, the further you run and the more you've escaped.",
         "points": [
           { "distance": 0, "value": 12 },
-          { "distance": 3000, "value": 13 },
-          { "distance": 6000, "value": 14 },
-          { "distance": 10000, "value": 15 }
+          { "distance": 2000, "value": 13 },
+          { "distance": 4000, "value": 14 },
+          { "distance": 7000, "value": 15 },
+          { "distance": 10000, "value": 16 }
+        ]
+      },
+      "mashTimeLimit": {
+        "_doc": "Seconds to finish the taps, before the per-escape scale. Required rate: 4 taps/s at 0 m, ~5.4/s at 4 km, ~7/s at 10 km.",
+        "points": [
+          { "distance": 0, "value": 3.0 },
+          { "distance": 2000, "value": 2.8 },
+          { "distance": 4000, "value": 2.6 },
+          { "distance": 7000, "value": 2.4 },
+          { "distance": 10000, "value": 2.3 }
+        ]
+      },
+      "mashMaxTapGap": {
+        "_doc": "Too-slow threshold: if this many seconds pass between two taps, the mash fails and the mob gets him. Before the first tap, mob.mash.firstTapGrace applies instead.",
+        "points": [
+          { "distance": 0, "value": 0.5 },
+          { "distance": 4000, "value": 0.4 },
+          { "distance": 10000, "value": 0.33 }
         ]
       }
     },

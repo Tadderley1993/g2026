@@ -82,3 +82,10 @@ Terrence: "instead of hits with obstacles costing bananas they only slow you dow
 - Catch rule unchanged: caught with 2+ bananas → button-mash, success leaves 1; caught with 1 or failed mash → game over. Every run now ends with the mob.
 - Banana pickups thin out by distance: 6 per km at the start down to 1.5 per km past 5.5 km (balance.json endless.sections[].bananaPerKm).
 - Supersedes A1's "obstacle hit costs 1 banana" and "losing the last banana to an obstacle is game over".
+
+## Mash escape gets harder (2026-12-14)
+
+Terrence: "the further you make it make it require more taps and you have to tap faster. make some threshold where if you tap too slow you lose and the mob catches you ... harder to escape the further you are and also how many times you already escaped in that run."
+- Taps: 12 at the start → 16 at 10 km (endless.curves.mashTapsRequired), +2 per earlier escape this run.
+- Time limit: 3.0 s → 2.3 s by 10 km (endless.curves.mashTimeLimit), ×0.92 per earlier escape, never under 1.8 s.
+- Too slow: a gap of more than 0.5 s between taps (0.33 s by 10 km, ×0.92 per escape, never under 0.25 s) fails the mash and the mob catches him. 0.75 s grace before the first tap.

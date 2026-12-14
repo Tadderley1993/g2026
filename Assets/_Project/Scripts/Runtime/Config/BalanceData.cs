@@ -121,6 +121,12 @@ namespace Gerald.Config
         public float timeLimit;
         public float decayPerSecond;
         public float successInvulnTime;
+        public int extraTapsPerEscape;
+        public float timeScalePerEscape = 1f;
+        public float tapGapScalePerEscape = 1f;
+        public float minTimeLimit = 1f;
+        public float minMaxTapGap = 0.2f;
+        public float firstTapGrace = 0.75f;
         public int tutorialTapsRequired;
         public float tutorialTimeLimit;
     }
@@ -290,6 +296,8 @@ namespace Gerald.Config
         public CurveData postHitRecoveryTime = new CurveData();
         public CurveData pigeonTrackingTime = new CurveData();
         public CurveData mashTapsRequired = new CurveData();
+        public CurveData mashTimeLimit = new CurveData();
+        public CurveData mashMaxTapGap = new CurveData();
     }
 
     [Serializable]

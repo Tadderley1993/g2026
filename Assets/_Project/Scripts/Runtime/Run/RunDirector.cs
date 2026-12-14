@@ -68,6 +68,8 @@ namespace Gerald.RunLoop
         public HealthModel Health { get; private set; }
         public SpeedModel Speed { get; private set; }
         public MobModel Mob { get; private set; }
+        /// <summary>Successful mash escapes this run; each one makes the next mash harder.</summary>
+        public int EscapesThisRun { get; private set; }
         public Inventory Inventory { get; private set; }
         public MashModel Mash { get; } = new MashModel();
         public RunController Run => run;
@@ -127,6 +129,7 @@ namespace Gerald.RunLoop
             Mob.Reset();
             Inventory.Reset(startLoadout);
             Mash.Cancel();
+            EscapesThisRun = 0;
             _invulnTimer = 0f;
             _espressoTimer = 0f;
             _peelCooldown = 0f;
@@ -378,8 +381,8 @@ namespace Gerald.RunLoop
                 EndRun(true);
                 return;
             }
-            int taps = MashModel.TapsRequiredAt(_b.endless.curves.mashTapsRequired, (float)run.Distance);
-            Mash.Begin(taps, _b.mob.mash.timeLimit, _b.mob.mash.decayPerSecond);
+            MashSpec spec = MashModel.SpecFor(_b.endless.curves, _b.mob.mash, (float)run.Distance, EscapesThisRun);
+            Mash.Begin(spec, _b.mob.mash.decayPerSecond);
             State = RunState.Mash;
         }
 
@@ -391,6 +394,7 @@ namespace Gerald.RunLoop
                 EndRun(true);
                 return;
             }
+            EscapesThisRun++;
             Health.ApplyEscapeSuccess();
             GameEvents.Raise(new BananasChangedEvent { Bananas = Health.Bananas, Max = Health.MaxBananas });
             Mob.SetGap(_b.mob.escapeGap);

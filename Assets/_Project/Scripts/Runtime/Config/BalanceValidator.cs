@@ -41,6 +41,8 @@ namespace Gerald.Config
             if (c.postHitRecoveryTime == null) c.postHitRecoveryTime = new CurveData();
             if (c.pigeonTrackingTime == null) c.pigeonTrackingTime = new CurveData();
             if (c.mashTapsRequired == null) c.mashTapsRequired = new CurveData();
+            if (c.mashTimeLimit == null) c.mashTimeLimit = new CurveData();
+            if (c.mashMaxTapGap == null) c.mashMaxTapGap = new CurveData();
             if (d.pickups == null) d.pickups = new PickupsConfig();
             if (d.pickups.items == null) d.pickups.items = new PickupDef[0];
             for (int i = 0; i < d.inventory.items.Length; i++)
