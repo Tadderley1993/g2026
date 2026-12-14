@@ -1,0 +1,47 @@
+# Endless kit: side-on comic + cartoon (v2)
+
+Replaces the painted set in `endless-asset-set-v1.md`. Style: thick ink outlines, halftone shading,
+wobbly cartoon shapes, cheerful colours. Every piece is **flat side-on (no vanishing point)** so it
+tiles cleanly while Gerald runs left to right. Three times of day, mixing concept frames 1, 2 and 3:
+morning (frame 1), golden hour (frame 2), night (frame 3).
+
+Sprites: `Assets/_Project/Art/Sprites/Endless/<Morning|Golden|Night>/`
+Raw Higgsfield outputs: `art-source/endless/kit/<time>/`
+
+## Layers (back to front)
+
+| Layer | Piece | Parallax | Notes |
+|---|---|---|---|
+| 0 Sky | bg_endless_sky | 0.05 | Full-frame gradient + clouds, tiles horizontally |
+| 1 Skyline | bg_endless_skyline | 0.15 | Crop white strip at bottom before import |
+| 2 Mid buildings | bldg_endless_mid_* (brick, ochre, rowhouse, cornershop) | 0.5 | Cutouts, random order, gaps filled by alley/crossing |
+| 2 Mid set pieces | bg_endless_alley, bg_endless_crossing, bldg_endless_mid_viaduct, bg_endless_underpass | 0.5 | Spawn as their own chunks, see below |
+| 3 Ground | fg_endless_sidewalk | 1.0 | Runs under Gerald |
+| 4 Props | prop_endless_sheet_a | 1.0 | Slice into hydrant, bins, signs etc. |
+
+## Street features
+
+- **Alley:** a gap between two buildings showing a narrow lane with fire escapes. Cheap breather
+  section; good spot for a lid or banana.
+- **Crossing:** a road break with zebra stripes and a traffic light. Every ~400 m. Taxi and bus
+  obstacles live here.
+- **Viaduct / elevated station:** overhead structure Gerald runs under. Used as a **scene
+  transition** (the screen goes into shade for a beat, and time of day can step forward on the far side).
+- **Underpass:** the same job as the viaduct, more enclosed. Alternate with it.
+
+## Transitions between times of day
+
+Time of day steps morning -> golden hour -> night by distance (see `endless-scenery-plan.md`).
+The swap happens while Gerald is under a viaduct or underpass, so the change is hidden in shade.
+The sky layer crossfades over ~1.5 s at the same moment.
+
+## Known fixes before import
+
+- Alley and crossing pieces still have their own square sky. Cut it out (Higgsfield
+  remove_background or a mask) so the main sky shows through.
+- A thin white seam sits above the sidewalk in the mock. Trim 4 px off the sidewalk top.
+- The sidewalk top recedes slightly. Fine for now; regenerate flatter if it bothers us in-game.
+
+## Mock
+
+`art-source/endless/kit/morning/mock_composite_morning.jpg` is a quick stitched layout, not in-game.
