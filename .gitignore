@@ -61,3 +61,5 @@ desktop.ini
 # Generated from config/balance.json before Play/build (BalanceSync)
 /Assets/StreamingAssets/balance.json
 /Assets/StreamingAssets/balance.json.meta
+/Assets/_Project/Resources/balance.json
+/Assets/_Project/Resources/balance.json.meta

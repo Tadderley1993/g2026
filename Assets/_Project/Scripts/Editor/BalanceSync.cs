@@ -9,16 +9,16 @@ using UnityEngine;
 namespace Gerald.EditorTools
 {
     /// <summary>
-    /// Keeps Assets/StreamingAssets/balance.json in step with the master
+    /// Keeps Assets/_Project/Resources/balance.json (loaded as a TextAsset) in step with the master
     /// config/balance.json (repo root, owned by the algorithm-designer).
     /// Runs automatically before entering Play and before every build; also
     /// available as Gerald > Sync Balance Now. Copies only when the bytes differ.
-    /// The StreamingAssets copy is generated: edit config/balance.json, never the copy.
+    /// The Resources copy is generated (and gitignored): edit config/balance.json, never the copy.
     /// </summary>
     [InitializeOnLoad]
     public static class BalanceSync
     {
-        public const string DestAssetPath = "Assets/StreamingAssets/" + Balance.FileName;
+        public const string DestAssetPath = "Assets/_Project/Resources/" + Balance.FileName;
 
         public static string SourcePath =>
             Path.GetFullPath(Path.Combine(Application.dataPath, "..", "config", Balance.FileName));

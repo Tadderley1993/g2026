@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.IO;
 using System.Text;
 using UnityEngine;
 
@@ -10,11 +9,11 @@ namespace Gerald.Config
     ///
     /// Where the file comes from:
     /// - config/balance.json (repo root) is the master, owned by the algorithm-designer.
-    /// - Gerald.EditorTools.BalanceSync copies it to Assets/StreamingAssets/balance.json
+    /// - Gerald.EditorTools.BalanceSync copies it to Assets/_Project/Resources/balance.json
     ///   before entering Play and before every build.
-    /// - At runtime we read Application.streamingAssetsPath/balance.json with File.ReadAllText.
-    ///   That works in the Editor and on iOS. ANDROID NOTE: streaming assets live inside the
-    ///   APK there and need UnityWebRequest; add that when the Android build is set up.
+    /// - At runtime it's loaded as a TextAsset with Resources.Load("balance"). That is
+    ///   synchronous and works the same in the Editor, iOS, Android and WebGL (browser),
+    ///   unlike File.ReadAllText on StreamingAssets, which fails on Android and WebGL.
     /// </summary>
     public static class Balance
     {
@@ -34,7 +33,10 @@ namespace Gerald.Config
 
         public static bool IsLoaded => _data != null;
 
-        public static string RuntimePath => Path.Combine(Application.streamingAssetsPath, FileName);
+        /// <summary>Resources path (no extension) of the generated copy.</summary>
+        public const string ResourceName = "balance";
+
+        public static string RuntimePath => "Resources/" + FileName;
 
         // Domain reload can be off (Enter Play Mode Options); reset statics each play.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -45,13 +47,11 @@ namespace Gerald.Config
         {
             string path = RuntimePath;
             string json = null;
-            try
+            var asset = Resources.Load<TextAsset>(ResourceName);
+            if (asset != null)
             {
-                if (File.Exists(path)) json = File.ReadAllText(path);
-            }
-            catch (IOException e)
-            {
-                Debug.LogError("[Balance] Could not read " + path + ": " + e.Message);
+                json = asset.text;
+                Resources.UnloadAsset(asset);
             }
 
             if (json == null)
