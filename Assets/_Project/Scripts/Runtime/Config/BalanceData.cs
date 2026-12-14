@@ -37,6 +37,7 @@ namespace Gerald.Config
         public SeedConfig seed = new SeedConfig();
         public TutorialConfig tutorial = new TutorialConfig();
         public DebugConfig debug = new DebugConfig();
+        public SceneryConfig scenery = new SceneryConfig();
 
         // Placeholder blocks (not in balance.json v1). See BalanceDefaults.
         public CameraConfig camera = new CameraConfig();
@@ -437,5 +438,24 @@ namespace Gerald.Config
     public class ParallaxConfig
     {
         public float[] bandSpeedFactors = BalanceDefaults.NewParallaxBandSpeedFactors();
+    }
+
+    /// <summary>
+    /// Endless street scenery (2026-12-14). Distances are run metres (where Gerald is when he
+    /// passes the piece), not background metres.
+    /// </summary>
+    [Serializable]
+    public class SceneryConfig
+    {
+        /// <summary>Run distance where each time of day begins: morning, golden hour, night.</summary>
+        public float[] timeOfDayStartsM = { 0f, 3000f, 5500f };
+        /// <summary>A street crossing roughly this often.</summary>
+        public float crossingEveryM = 400f;
+        /// <summary>Chance that a gap between two buildings is an alley.</summary>
+        public float alleyChance = 0.25f;
+        /// <summary>Extra elevated-station/viaduct pieces with no time change, roughly this often (0 = only at changes).</summary>
+        public float landmarkEveryM = 1500f;
+        /// <summary>Seconds the sky, skyline and sidewalk take to crossfade to the next time of day.</summary>
+        public float crossfadeSeconds = 1.5f;
     }
 }

@@ -53,6 +53,9 @@ namespace Gerald.Config
             if (d.seed == null) d.seed = new SeedConfig();
             if (d.tutorial == null) d.tutorial = new TutorialConfig();
             if (d.debug == null) d.debug = new DebugConfig();
+            if (d.scenery == null) d.scenery = new SceneryConfig();
+            if (d.scenery.timeOfDayStartsM == null || d.scenery.timeOfDayStartsM.Length == 0)
+                d.scenery.timeOfDayStartsM = new[] { 0f, 3000f, 5500f };
             if (d.camera == null) d.camera = new CameraConfig();
             if (d.parallax == null) d.parallax = new ParallaxConfig();
             if (d.parallax.bandSpeedFactors == null || d.parallax.bandSpeedFactors.Length == 0)

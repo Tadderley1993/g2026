@@ -35,11 +35,35 @@ Time of day steps morning -> golden hour -> night by distance (see `endless-scen
 The swap happens while Gerald is under a viaduct or underpass, so the change is hidden in shade.
 The sky layer crossfades over ~1.5 s at the same moment.
 
-## Known fixes before import
+## In Unity (2026-12-14)
 
-- Alley and crossing pieces still have their own square sky. Cut it out (Higgsfield
-  remove_background or a mask) so the main sky shows through.
-- A thin white seam sits above the sidewalk in the mock. Trim 4 px off the sidewalk top.
+1. Pull the branch and open the project. Let the import finish.
+2. Run **Gerald > Build Greybox Scene**. It builds `Assets/_Project/Art/EndlessKit.asset` from these
+   folders by file name (also on its own menu: **Gerald > Build Endless Kit**) and uses the art for the
+   sky, skyline, building row and sidewalk. If the art is missing, it falls back to the grey bands.
+3. Press Play.
+4. To see golden hour or night quickly, set `debug.startDistanceM` in `config/balance.json` to 2900 or
+   5400 and run past the next station or viaduct. Set it back to 0 afterwards.
+
+How it works:
+- `StreetSequencer` (pure C#, tested) picks the row order from the run seed: buildings with no twins
+  side by side, an alley now and then (`scenery.alleyChance`), a crossing about every
+  `scenery.crossingEveryM`, an extra station or viaduct about every `scenery.landmarkEveryM`, and a
+  station or viaduct wherever the time of day changes (`scenery.timeOfDayStartsM`).
+- `StreetRow` scrolls the row at 0.5x run speed and pools the pieces. When Gerald passes a station or
+  viaduct that changes the time, the sky, skyline and sidewalk (`SpriteLoopBand`) crossfade over
+  `scenery.crossfadeSeconds`. Pieces already on screen keep their old time; new ones use the new time.
+- Sizes live on the EndlessKit asset (buildings 5 m, Gerald 1.6 m). Change them there, no code.
+- The import rules (`EndlessArtImporter`) give every file here a bottom-centre pivot.
+
+Cleanup done: the alley, crossing, skyline and station pieces had their sky swapped for magenta in
+Higgsfield and keyed out; cutouts are trimmed; the sidewalk is cropped to the pavement strip and the
+night one is darkened.
+
+## Known issues
+
+- Done 2026-12-14: alley/crossing/skyline/station skies cut out, sidewalk seam trimmed.
+- The morning and golden crossings keep a faint skyline in the gap, so it doubles with the skyline layer.
 - The sidewalk top recedes slightly. Fine for now; regenerate flatter if it bothers us in-game.
 
 - Night underpass came back with black side bars; cropped to 1176 px wide.

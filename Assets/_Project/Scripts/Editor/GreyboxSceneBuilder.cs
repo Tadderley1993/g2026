@@ -216,14 +216,47 @@ namespace Gerald.EditorTools
             // ---- Parallax ----
             var parallaxRoot = new GameObject("Parallax").transform;
             float screenBottom = frame.CameraPos.y - frame.OrthoSize;
-            AddBand(parallaxRoot, "Far_Skyline", run, rig, white, 0, 8f, 0f, 6.5f,
-                new Color(0.62f, 0.68f, 0.78f), new Color(0.58f, 0.64f, 0.74f), SortFar);
-            AddBand(parallaxRoot, "Mid_Buildings", run, rig, white, 1, 5f, 0f, 4.5f,
-                new Color(0.55f, 0.5f, 0.5f), new Color(0.48f, 0.44f, 0.45f), SortMid);
-            AddBand(parallaxRoot, "Near_Fence", run, rig, white, 2, 3f, 0f, 1.0f,
-                new Color(0.4f, 0.42f, 0.38f), new Color(0.34f, 0.36f, 0.33f), SortNear);
-            AddBand(parallaxRoot, "Ground_Stripes", run, rig, white, -1, 2f, screenBottom - 4f, -screenBottom + 4f,
-                new Color(0.3f, 0.3f, 0.32f), new Color(0.36f, 0.36f, 0.38f), SortGround);
+            EndlessKit kit = EndlessKitBuilder.Build();
+            if (KitHasArt(kit))
+            {
+                // Street art (2026-12-14): sky, skyline, the building row and the sidewalk.
+                var sky = AddLoopBand(parallaxRoot, "Sky", run, rig, kit, SpriteLoopBand.Layer.Sky, 0.02f,
+                    0f, 0f, SortFar - 10);
+                var skyline = AddLoopBand(parallaxRoot, "Skyline", run, rig, kit, SpriteLoopBand.Layer.Skyline, 0.15f,
+                    kit.rowBaseY + 0.6f, 0f, SortFar);
+                // Below the sidewalk strip the camera colour reads as the road in front.
+                cam.backgroundColor = new Color(0.33f, 0.34f, 0.4f);
+                float swH = kit.sidewalkHeightM;
+                var sidewalk = AddLoopBand(parallaxRoot, "Sidewalk", run, rig, kit, SpriteLoopBand.Layer.Sidewalk, 1f,
+                    swH * kit.sidewalkSurfaceFromTop - swH, swH, SortGround);
+
+                var rowGo = new GameObject("Street_Row");
+                rowGo.transform.SetParent(parallaxRoot, false);
+                var row = rowGo.AddComponent<StreetRow>();
+                var rso = new SerializedObject(row);
+                Prop(rso, "run").objectReferenceValue = run;
+                Prop(rso, "cameraRig").objectReferenceValue = rig;
+                Prop(rso, "kit").objectReferenceValue = kit;
+                Prop(rso, "speedFactor").floatValue = 0.5f;
+                Prop(rso, "sortingOrder").intValue = SortMid;
+                SerializedProperty bands = Prop(rso, "timeBands");
+                bands.arraySize = 3;
+                bands.GetArrayElementAtIndex(0).objectReferenceValue = sky;
+                bands.GetArrayElementAtIndex(1).objectReferenceValue = skyline;
+                bands.GetArrayElementAtIndex(2).objectReferenceValue = sidewalk;
+                rso.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                AddBand(parallaxRoot, "Far_Skyline", run, rig, white, 0, 8f, 0f, 6.5f,
+                    new Color(0.62f, 0.68f, 0.78f), new Color(0.58f, 0.64f, 0.74f), SortFar);
+                AddBand(parallaxRoot, "Mid_Buildings", run, rig, white, 1, 5f, 0f, 4.5f,
+                    new Color(0.55f, 0.5f, 0.5f), new Color(0.48f, 0.44f, 0.45f), SortMid);
+                AddBand(parallaxRoot, "Near_Fence", run, rig, white, 2, 3f, 0f, 1.0f,
+                    new Color(0.4f, 0.42f, 0.38f), new Color(0.34f, 0.36f, 0.33f), SortNear);
+                AddBand(parallaxRoot, "Ground_Stripes", run, rig, white, -1, 2f, screenBottom - 4f, -screenBottom + 4f,
+                    new Color(0.3f, 0.3f, 0.32f), new Color(0.36f, 0.36f, 0.38f), SortGround);
+            }
 
             // ---- Debug ----
             var debugGo = new GameObject("Debug");
@@ -287,6 +320,32 @@ namespace Gerald.EditorTools
             so.FindProperty("baseTint").colorValue = tint;
             so.ApplyModifiedPropertiesWithoutUndo();
             return slot;
+        }
+
+        private static bool KitHasArt(EndlessKit kit)
+        {
+            if (kit == null || kit.times == null || kit.times.Length == 0) return false;
+            EndlessKit.TimeSet m = kit.times[0];
+            return m != null && m.sky != null && m.skyline != null && m.sidewalk != null && m.buildings.Length > 0;
+        }
+
+        private static SpriteLoopBand AddLoopBand(Transform root, string name, RunController run, CameraRig rig, EndlessKit kit,
+                                                  SpriteLoopBand.Layer layer, float factor, float bottomY, float height, int sortingOrder)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            var band = go.AddComponent<SpriteLoopBand>();
+            var so = new SerializedObject(band);
+            Prop(so, "run").objectReferenceValue = run;
+            Prop(so, "cameraRig").objectReferenceValue = rig;
+            Prop(so, "kit").objectReferenceValue = kit;
+            Prop(so, "layer").enumValueIndex = (int)layer;
+            Prop(so, "speedFactor").floatValue = factor;
+            Prop(so, "bottomY").floatValue = bottomY;
+            Prop(so, "height").floatValue = height;
+            Prop(so, "sortingOrder").intValue = sortingOrder;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return band;
         }
 
         private static void AddBand(Transform root, string name, RunController run, CameraRig rig, Sprite white,

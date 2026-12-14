@@ -403,6 +403,16 @@
     "rewardedAdBananaCapPerChapter": 1
   },
 
+  "scenery": {
+    "_doc": "Endless street scenery (2026-12-14). Distances are where Gerald is when he passes the piece. Time of day changes under an elevated station or viaduct so the swap is hidden in shade.",
+    "timeOfDayStartsM": [0, 3000, 5500],
+    "_timeOfDayDoc": "Morning, golden hour, night (Terrence picked frames 1, 2 and 3).",
+    "crossingEveryM": 400,
+    "alleyChance": 0.25,
+    "landmarkEveryM": 1500,
+    "crossfadeSeconds": 1.5
+  },
+
   "debug": {
     "_doc": "Debug and tuning tools. Turn showReadout and allowLiveEdit off for release builds.",
     "showColliders": false,
