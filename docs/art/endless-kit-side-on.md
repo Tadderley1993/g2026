@@ -42,6 +42,14 @@ The sky layer crossfades over ~1.5 s at the same moment.
 - A thin white seam sits above the sidewalk in the mock. Trim 4 px off the sidewalk top.
 - The sidewalk top recedes slightly. Fine for now; regenerate flatter if it bothers us in-game.
 
-## Mock
+- Night underpass came back with black side bars; cropped to 1176 px wide.
+- Night sidewalk still has a warm lamp pool in the middle; in the mock it reads too orange. Regenerate
+  darker or tint it in Unity.
+- Higgsfield source jobs: golden refs frame 474da868, night refs frame 02b3dd1f; every piece used its
+  morning job as the first reference so shapes match across times of day.
 
-`art-source/endless/kit/morning/mock_composite_morning.jpg` is a quick stitched layout, not in-game.
+## Mocks
+
+- `art-source/endless/kit/morning/mock_composite_morning.jpg`: morning only.
+- `art-source/endless/kit/mock_composite_3times.jpg`: morning / golden hour / night stacked, same layout.
+These are quick stitched layouts, not in-game.
