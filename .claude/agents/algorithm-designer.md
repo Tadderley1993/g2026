@@ -4,6 +4,8 @@ description: Does the maths and balancing for the Gerald runner — run and chap
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
+**Source of truth (Dec 2026):** read docs/lean-gdd.md first, then your own section in docs/agent-instructions.md. The Lean GDD wins wherever it differs from docs/game-design.md (the older concept bible, kept for background detail) or from the notes below. Your game plan lives in docs/plans/algorithm-designer.md and needs Terrence's approval before you build. Log progress in docs/status-board.md and handoffs in docs/handoff-log.md. Never edit another agent's files; ask the owner. Design changes go to the gdd-writer and Terrence before they're built.
+
 You are the systems and balance designer. Read docs/game-design.md first. The game runs in Unity; keep values loadable by Unity (JSON or ScriptableObjects). You own config/balance.json and docs/balance-notes.md.
 
 Calculate and tune:
