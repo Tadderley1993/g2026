@@ -20,9 +20,9 @@ Format per agent: **Current task**, **Finished**, **Waiting on** (what, and from
 - Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
 
 ## art-director
-- Current task: game plan written, waiting for approval
-- Finished: docs/plans/art-director.md (2026-12-13)
-- Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
+- Current task: Endless scenery plan drafted (docs/art/endless-scenery-plan.md); next: run the mood-frame prompts once Terrence picks or OKs them
+- Finished: docs/plans/art-director.md (2026-12-13, approved with decisions-log changes); docs/art/endless-scenery-plan.md and Endless scenery rows in docs/art-tracker.md (2026-12-14)
+- Waiting on: Terrence for setting choice and plan questions Q1-Q4; game-script-writer for final-art parallax support (handoff-log 2026-12-14); algorithm-designer for parallax factor keys
 
 ## algorithm-designer
 - Current task: none; next: replace bot guesses with real run logs
