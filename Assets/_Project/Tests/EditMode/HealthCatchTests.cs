@@ -61,6 +61,16 @@ namespace Gerald.Tests
             Assert.AreEqual(2, h.Bananas);
         }
 
+        [Test] public void Hit_WhenObstacleDamageIsZero_CostsNoBananas()
+        {
+            // 2026-12-14 revamp: obstacles only slow Gerald; the mob is the only thing that costs bananas.
+            var cfg = new HealthConfig { maxBananas = 3, startBananas = 3, obstacleDamage = 0,
+                mashEscapeMinBananasAtCatch = 2, bananasAfterEscape = 1, bananaPickupHeal = 1, bananaPickupPeels = 1, bananaPickupCurrency = 1 };
+            var h = new HealthModel(cfg, new PeelsConfig { maxCount = 5, startCount = 0 });
+            Assert.AreEqual(HitResult.Ignored, h.ApplyObstacleHit(0));
+            Assert.AreEqual(3, h.Bananas);
+        }
+
         // ---- catches (judged on bananas at the moment of the catch) -------
 
         [Test] public void Catch_At3_IsMash() => Assert.AreEqual(CatchOutcome.MashEscape, At(3).ResolveCatch());

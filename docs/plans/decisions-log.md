@@ -74,3 +74,11 @@ Terrence's answers to docs/plans/DECISIONS.md, in his words where it matters. Th
 
 Terrence: "if a player has three bananas [and] hits a trash pile they now have [2]; at the time of catch Gerald has 2, which allows the escape animation; upon successful escape Gerald starts with one and must gain more."
 - Rule: a catch with 2 or more bananas at the moment of the catch → button-mash escape; success leaves Gerald with 1 banana. A catch with 1 banana → game over. (Same outcome as judging the escape on the count before the hit.)
+
+## Revamp: only the mob costs bananas (2026-12-14)
+
+Terrence: "instead of hits with obstacles costing bananas they only slow you down. the mob is the only thing that costs bananas. make bananas more sparing as the level goes on."
+- Obstacle and pigeon hits cost 0 bananas: they slow Gerald, let the mob surge, and start the invulnerability/recovery windows.
+- Catch rule unchanged: caught with 2+ bananas → button-mash, success leaves 1; caught with 1 or failed mash → game over. Every run now ends with the mob.
+- Banana pickups thin out by distance: 6 per km at the start down to 1.5 per km past 5.5 km (balance.json endless.sections[].bananaPerKm).
+- Supersedes A1's "obstacle hit costs 1 banana" and "losing the last banana to an obstacle is game over".

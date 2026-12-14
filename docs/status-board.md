@@ -25,8 +25,8 @@ Format per agent: **Current task**, **Finished**, **Waiting on** (what, and from
 - Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
 
 ## algorithm-designer
-- Current task: game plan written, waiting for approval
-- Finished: docs/plans/algorithm-designer.md (2026-12-13)
+- Current task: none; next: replace bot guesses with real run logs
+- Finished: docs/plans/algorithm-designer.md (2026-12-13); Endless balance v1 (2026-12-13); 2026-12-14 revamp: hits cost 0 bananas, mob ends every run, bananas scarcer with distance (config 1.1.0-endless, balance-notes section 15)
 - Waiting on: Terrence's approval (docs/plans/DECISIONS.md)
 
 ## ui-designer

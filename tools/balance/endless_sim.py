@@ -2,7 +2,13 @@
 """Endless-mode bot simulation (stdlib only).
 
 Usage:
-    python3 -I tools/balance/endless_sim.py [path/to/balance.json] [--runs N] [--seed S] [--catch-prehit]
+    python3 -I tools/balance/endless_sim.py [path/to/balance.json] [--runs N] [--seed S]
+
+Rules (2026-12-14 revamp): obstacle and pigeon hits cost health.obstacleDamage
+bananas (0 now) and only slow Gerald and make the mob surge. The mob is the only
+thing that ends a run: caught with >= health.mashEscapeMinBananasAtCatch bananas
+-> button-mash (success leaves health.bananasAfterEscape); caught with fewer, or
+a failed mash -> game over.
 
 Plays N seeded Endless runs per skill level with a simple probabilistic bot
 and prints run length, cause of death and mob statistics. Used to tune the
@@ -30,9 +36,6 @@ SKILLS = [
 TIER_MULT = {"easy": 1.0, "medium": 1.25, "hard": 1.6}
 PIGEON_MULT = 1.3
 DT = 0.02
-# What-if (not in balance.json, needs a design decision): judge the mash
-# escape on the banana count from before the hit that let the mob catch up.
-CATCH_PREHIT = False
 MAX_TIME = 1800.0
 
 
@@ -63,14 +66,14 @@ class Run:
         self.esp_end = -99.0
         self.esp_dip_end = -99.0
         self.peel_ready = 0.0
-        self.prehit_bananas = 0
         self.queue = []            # (arrival time, tier, kind)
         self.next_spawn_t = 1.5
         self.next_pigeon_t = None
         self.last_tiers = []
         self.recent = []
-        self.stats = {"hits": 0, "mash": 0, "escapes": 0, "espressos": 0, "first_hit_d": None,
-                      "min_gap": self.gap, "cause": "timeout", "bananas": 0}
+        self.stats = {"hits": 0, "catches": 0, "mash": 0, "escapes": 0, "espressos": 0, "first_hit_d": None,
+                      "min_gap": self.gap, "cause": "timeout", "bananas": 0,
+                      "escape_d": []}
 
     def target_speed(self):
         return curve(self.curves["speed"]["points"], self.d)
@@ -136,11 +139,14 @@ class Run:
         st["hits"] += 1
         if st["first_hit_d"] is None:
             st["first_hit_d"] = self.d
-        self.bananas -= self.cfg["health"]["obstacleDamage"]
+        dmg = next((o.get("damage", 0) for o in self.cfg["obstacles"] if o["id"] == kind), None) \
+            if kind != "pigeon" else self.cfg["pigeon"].get("damage", 0)
+        if not dmg or dmg <= 0:
+            dmg = self.cfg["health"]["obstacleDamage"]
+        self.bananas -= max(0, dmg)
         if self.bananas <= 0:
-            st["cause"] = "obstacle:" + kind
+            st["cause"] = "obstacle"
             return False
-        self.prehit_bananas = self.bananas + self.cfg["health"]["obstacleDamage"]
         self.hit_time = self.t
         self.invuln_until = self.t + curve(self.curves["postHitInvulnTime"]["points"], self.d)
         rec = curve(self.curves["postHitRecoveryTime"]["points"], self.d)
@@ -173,22 +179,22 @@ class Run:
             self.peel_ready = self.t + 2.0
         self.stats["min_gap"] = min(self.stats["min_gap"], self.gap)
         if self.gap <= cfg["mob"]["catchGap"] and self.t >= self.invuln_until:
-            self.stats["mash"] += 1
-            have = self.bananas
-            if CATCH_PREHIT and self.t - self.hit_time < cfg["mob"]["hitSurgeTime"] + cfg["hit"]["slowHoldTime"] \
-                    + cfg["hit"]["speedRecoveryTime"]:
-                have = max(have, self.prehit_bananas)
-            if have >= cfg["health"]["mashEscapeMinBananas"]:
-                taps = curve(self.curves["mashTapsRequired"]["points"], self.d)
+            self.stats["catches"] += 1
+            if self.bananas >= cfg["health"]["mashEscapeMinBananasAtCatch"]:
+                self.stats["mash"] += 1
+                taps = math.ceil(curve(self.curves["mashTapsRequired"]["points"], self.d))
                 p = sk["mash"] - 0.04 * (taps - 12)
                 if rng.random() < p:
                     self.stats["escapes"] += 1
-                    self.bananas = cfg["health"]["maxBananas"] - cfg["health"]["mobCatchDamage"]
+                    self.stats["escape_d"].append(self.d)
+                    self.bananas = cfg["health"]["bananasAfterEscape"]
                     self.gap = cfg["mob"]["escapeGap"]
                     self.invuln_until = self.t + cfg["mob"]["mash"]["successInvulnTime"]
                     self.t += cfg["mob"]["mash"]["timeLimit"] * 0.7  # world paused while mashing
                     return True
-            self.stats["cause"] = "mob"
+                self.stats["cause"] = "mashFail"
+                return False
+            self.stats["cause"] = "caught%d" % self.bananas
             return False
         # Spawning.
         if self.t >= self.next_spawn_t - 0.5:
@@ -257,15 +263,12 @@ def pct(xs, q):
 
 
 def main(argv):
-    global CATCH_PREHIT
     path, n, seed = DEFAULT_PATH, 400, 1
     args = argv[1:]
     i = 0
     while i < len(args):
         if args[i] == "--runs":
             n = int(args[i + 1]); i += 2
-        elif args[i] == "--catch-prehit":
-            CATCH_PREHIT = True; i += 1
         elif args[i] == "--seed":
             seed = int(args[i + 1]); i += 2
         else:
@@ -283,20 +286,29 @@ def main(argv):
     print("Clean-run time to reach: " + ", ".join(f"{m} m {marks[m] / 60:.1f} min" for m in marks))
     print(f"\n{n} runs per skill (seed {seed}):")
     print(f"{'skill':<8} {'p25 m':>7} {'median m':>9} {'p75 m':>7} {'med min':>8} {'>=1k':>5} {'>=2k':>5} "
-          f"{'>=5k':>5} {'>=10k':>6} {'mob%':>5} {'mash/run':>8} {'esc%':>5} {'hits/km':>7}")
+          f"{'>=5k':>5} {'>=10k':>6} {'caught1':>7} {'mashFail':>8} {'other':>5} {'esc/run':>7} {'0 esc':>5} "
+          f"{'mash ok':>7} {'hits/km':>7} {'bananas':>7}")
     for sk in SKILLS:
         res = run_many(cfg, sk, n, seed)
-        ds = [r[0] for r in res]
-        ts = [r[1] for r in res]
-        mob = sum(1 for r in res if r[2]["cause"] == "mob") / n
-        mash = sum(r[2]["mash"] for r in res) / n
-        esc = sum(r[2]["escapes"] for r in res) / max(1, sum(r[2]["mash"] for r in res))
-        hpk = sum(r[2]["hits"] for r in res) / (sum(ds) / 1000)
-        print(f"{sk['id']:<8} {pct(ds, .25):7.0f} {statistics.median(ds):9.0f} {pct(ds, .75):7.0f} "
-              f"{statistics.median(ts) / 60:8.1f} {sum(x >= 1000 for x in ds) / n:5.0%} "
-              f"{sum(x >= 2000 for x in ds) / n:5.0%} {sum(x >= 5000 for x in ds) / n:5.0%} "
-              f"{sum(x >= 10000 for x in ds) / n:6.0%} {mob:5.0%} {mash:8.2f} {esc:5.0%} {hpk:7.2f}")
+        summarize(sk["id"], res, n)
     return 0
+
+
+def summarize(name, res, n):
+    ds = [r[0] for r in res]
+    ts = [r[1] for r in res]
+    c1 = sum(1 for r in res if r[2]["cause"].startswith("caught")) / n
+    mf = sum(1 for r in res if r[2]["cause"] == "mashFail") / n
+    esc = sum(r[2]["escapes"] for r in res)
+    mash = sum(r[2]["mash"] for r in res)
+    noesc = sum(1 for r in res if r[2]["escapes"] == 0) / n
+    hpk = sum(r[2]["hits"] for r in res) / (sum(ds) / 1000)
+    ban = sum(r[2]["bananas"] for r in res) / n
+    print(f"{name:<8} {pct(ds, .25):7.0f} {statistics.median(ds):9.0f} {pct(ds, .75):7.0f} "
+          f"{statistics.median(ts) / 60:8.1f} {sum(x >= 1000 for x in ds) / n:5.0%} "
+          f"{sum(x >= 2000 for x in ds) / n:5.0%} {sum(x >= 5000 for x in ds) / n:5.0%} "
+          f"{sum(x >= 10000 for x in ds) / n:6.0%} {c1:7.0%} {mf:8.0%} {max(0.0, 1 - c1 - mf):5.0%} {esc / n:7.2f} "
+          f"{noesc:5.0%} {esc / max(1, mash):7.0%} {hpk:7.2f} {ban:7.1f}")
 
 
 if __name__ == "__main__":

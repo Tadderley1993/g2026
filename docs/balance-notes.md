@@ -1,11 +1,12 @@
 # Balance notes
 
-Owner: algorithm-designer. Values live in `config/balance.json` (schemaVersion 1, configVersion 1.0.0-endless). This file explains where they come from.
+Owner: algorithm-designer. Values live in `config/balance.json` (schemaVersion 1, configVersion 1.1.0-endless). This file explains where they come from.
 2026-12-13 · Steps 1-4 of docs/plans/algorithm-designer.md, re-aimed at **Endless mode** per docs/plans/decisions-log.md (A2). Chapters, bosses and economy are placeholders.
+2026-12-14 · Revamp per Terrence: obstacle hits no longer cost bananas, the mob ends every run, bananas get scarcer with distance. See section 15; sections 5, 7, 8, 9, 11 and 14 are updated to match.
 
 Tools (stdlib only, run from anywhere):
 - `python3 -I tools/balance/fairness.py`: prints min safe gaps across the speed range and checks every fairness rule. Exit code 1 on any violation. `--write-table` regenerates `fairness.minGapTimeTable` in balance.json after movement or obstacle changes.
-- `python3 -I tools/balance/endless_sim.py --runs 400`: bot runs at three skill levels; run length, cause of death, mob stats. `--catch-prehit` runs the what-if in "Open questions".
+- `python3 -I tools/balance/endless_sim.py --runs 400`: bot runs at three skill levels; run length, cause of death, mob stats. (The old `--catch-prehit` what-if is gone: the 2026-12-14 rules made it moot.)
 
 Units: metres, seconds, m/s; 1 Unity unit = 1 m; 128 px per unit (A14).
 
@@ -85,7 +86,7 @@ Target speed by distance (`endless.curves.speed`): 9.0 → 9.5 (300 m) → 10.5 
 
 The cap comes from the reaction check (see above), not taste. A wider camera (more road ahead) is the lever if we want faster late runs.
 
-**Hit** (`hit` block): speed drops to 65% (speedLossFrac 0.35), holds 0.3 s, then ramps back linearly over 1.5 s. Gerald passes through the obstacle with no knock-back (A5).
+**Hit** (`hit` block): speed drops to 65% (speedLossFrac 0.35), holds 0.3 s, then ramps back linearly over 1.5 s. Gerald passes through the obstacle with no knock-back (A5). Since 2026-12-14 a hit costs **no bananas** (`health.obstacleDamage` 0, every `obstacles[].damage` and `pigeon.damage` 0); its cost is speed plus the mob surge.
 
 ## 5. Mob (speed-gap model, A3)
 
@@ -95,11 +96,12 @@ mobSpeed = targetSpeed(d) × (1 + hitSurgeFrac)   for hitSurgeTime after a hit
 gapRate  = geraldSpeed − mobSpeed + (clean ? regrowRate(d) : 0)
 gap      = clamp(gap, 0, maxGap);  caught when gap ≤ 0 and not invulnerable
 ```
-- startGap 12 m, maxGap 18 m (HUD bar = gap / 18), escapeGap 12 m, closeWarningGap 5 m.
-- Cost of one hit ≈ v·speedLossFrac·(hold + ramp/2) + v·hitSurgeFrac·hitSurgeTime = 0.37v + 0.6v ≈ **0.97 × speed**: 8.7 m at 9 m/s, 11.6 m at 12 m/s, 15.5 m at 16 m/s. A late hit costs most of the bar, so mistakes cost more late in a run.
-- **Why the surge.** With the pure speed model a hit costs only 0.37v (3-6 m). The first sim had **0% mob deaths**: three hits always ran out of bananas before the mob could close. The surge is the mob lunging when Gerald stumbles. It keeps the model and the "never hit = never caught" property.
-- `mobRegrowRate` (m/s while clean): 1.0 → 0.7 (1.5 km) → 0.45 (3.5 km) → 0.3 (6 km) → 0.2 (10 km). Refilling a full bar takes 18 s early and 90 s late, so Gerald "pulls away slower" later in a run (A3).
+- startGap 15 m, maxGap 24 m (HUD bar = gap / 24), escapeGap 12 m (half the bar), closeWarningGap 5 m.
+- Cost of one hit ≈ v·speedLossFrac·(hold + ramp/2) + v·hitSurgeFrac·hitSurgeTime = 0.37v + 1.2v ≈ **1.57 × speed**: 14.1 m (59% of the bar) at 9 m/s, 18.8 m (78%) at 12 m/s, 20.4 m (85%) at 13 m/s, 23.6 m (98%) at 15 m/s. Early, two hits close together are a catch; past about 15 m/s (8 km+) one hit from a full bar is nearly a catch, so mistakes cost more late in a run.
+- **Why the surge.** With the pure speed model a hit costs only 0.37v (3-6 m) and the mob would almost never catch anyone. The surge is the mob lunging (2.2× target speed for 1 s) when Gerald stumbles. It keeps the model and the "never hit = never caught" property. Since 2026-12-14 the surge is the *only* way mistakes end a run, so it went from 0.6 to 1.2.
+- `mobRegrowRate` (m/s while clean): 0.4 → 0.28 (1.5 km) → 0.18 (3.5 km) → 0.12 (6 km) → 0.08 (10 km). Refilling half the bar (12 m) takes 30 s at the start and 100 s at 6 km, so Gerald "pulls away slower" later in a run (A3) and hits pile up. Peels (+4 m) and espresso (full bar) are the real comebacks.
 - **Peels:** cap 5, start 0. A slip gives +4 m (22% of the bar) over 0.8 s. With slow late regrowth, peels become the main way to buy back distance.
+- **Catch rule** (decisions-log "Mob catch escape"): caught with ≥ 2 bananas (`health.mashEscapeMinBananasAtCatch`) → button-mash; success leaves 1 banana (`health.bananasAfterEscape`). Caught with 1, or a failed mash → game over. Bananas only drop at escapes, so a run starts with one guaranteed mash, and every later mash needs a banana picked up since the last escape.
 - **Mash escape:** 12 taps in 3 s at 0 m (A4), rising to 13 (3 km), 14 (6 km) and 15 (10 km); 15 taps in 3 s is 5 taps a second. Success: gap = 12 m, 1 banana left, 1 s invulnerable. Tutorial: 10 taps in 4 s.
 
 ## 6. Post-hit invulnerability and recovery (A3, A5)
@@ -115,13 +117,13 @@ If Terrence meant "speed ramp-back time" instead, that is `hit.speedRecoveryTime
 
 ## 7. Espresso (C7, A11)
 
-Pickup → **1.0 s pause** (world and mob frozen, chest-beat gag) → 5.0 s at **1.5× speed**, invincible to obstacles and the mob, mob pushed to the full 18 m → speed dips to 0.85× for 0.4 s → ramps back in **0.6 s** (a normal hit ramps in 1.5 s). After it ends: 0.75 s invulnerable, and nothing new arrives for 1.2 s (the spawner was placing obstacles for the boosted speed). Rate: 0.3-0.4 per km from section 1.
+Pickup → **1.0 s pause** (world and mob frozen, chest-beat gag) → 5.0 s at **1.5× speed**, invincible to obstacles and the mob, mob pushed to the full 24 m (`mobGapOnStart`) → speed dips to 0.85× for 0.4 s → ramps back in **0.6 s** (a normal hit ramps in 1.5 s). After it ends: 0.75 s invulnerable, and nothing new arrives for 1.2 s (the spawner was placing obstacles for the boosted speed). Rate: 0.3-0.4 per km from section 1.
 
 ## 8. Inventory, lid, pickups (A6, A7)
 
 - 3 slots. Max stack: trashLid 3, coffeeMug 5, stapler 3, secondChance 1 (only the lid is in the first playable). Overflow pickups add 25 points at run end.
 - **Trash can lid.** Auto-picked from upright cans (lidCanPerKm 2.0 → 0.8). Boomerang: 20 m/s out, 22 m/s back (relative to Gerald), 11 m range (inside the 12.5 m visible road, so players see what it clears). 3 throws per lid, then destroyed; one lid in the air at a time. Pierces: clears every obstacle with `lidClears` and every pigeon in its path. A manhole is a hole, so it can't be cleared. Thrown at 0.9 m above Gerald's feet, so a jump-throw hits high pigeons.
-- Bananas: 6.0/km early → 3.0/km late. Each gives +1 health (max 3), +1 peel (max 5) and +1 banana currency (A10).
+- Bananas (2026-12-14): 6.0 → 4.5 → 3.4 → 2.6 → 2.0 → 1.7 → 1.5 → 1.5 per km by section, a 4× drop over the run. Each gives +1 health (max 3), +1 peel (max 5) and +1 banana currency (A10). Health only matters after an escape (you need a 2nd banana before the next catch) and peels get scarcer with it, so late scarcity bites twice.
 - Easter eggs: 2% chance per run (placeholder).
 
 ## 9. Endless difficulty table
@@ -130,14 +132,14 @@ Sections are step changes at fixed distances (`endless.sections`); speed, reacti
 
 | # | id | metres | clean-run time | speed m/s | reaction s | gapScale | seam s | weights e/m/h/b | regrow m/s | invuln s | recovery s | pigeon tracking s | mash taps | banana / espresso / lid per km |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 0 | warmUp | 0–400 | 0.0–0.7 min | 9.00–9.64 | 0.80–0.77 | 1.8 | 1.8–2.6 | .80/.12/0/.08 | 1.00–0.92 | 1.00–1.03 | 1.20–1.25 | – | 12 | 6.0 / 0 / 2.0 |
-| 1 | sidewalk | 400–1000 | 0.7–1.7 min | 9.64–10.50 | 0.77–0.73 | 1.6 | 1.6–2.3 | .55/.35/0/.10 | 0.92–0.80 | 1.03–1.07 | 1.25–1.33 | – | 12 | 6.0 / 0.3 / 1.5 |
-| 2 | blockParty | 1000–1800 | 1.7–2.9 min | 10.50–11.54 | 0.73–0.68 | 1.45 | 1.5–2.1 | .40/.42/.08/.10 | 0.80–0.66 | 1.07–1.12 | 1.33–1.44 | – | 12–13 | 5.4 / 0.4 / 1.2 |
-| 3 | pigeonSquare | 1800–2800 | 2.9–4.3 min | 11.54–12.44 | 0.68–0.61 | 1.3 | 1.4–2.0 | .30/.45/.15/.10 | 0.66–0.54 | 1.12–1.19 | 1.44–1.57 | 3.00–2.66 | 13 | 4.8 / 0.4 / 1.0 |
-| 4 | rushHour | 2800–4000 | 4.3–5.9 min | 12.44–13.30 | 0.61–0.60 | 1.2 | 1.35–1.9 | .22/.45/.25/.08 | 0.54–0.42 | 1.19–1.24 | 1.57–1.68 | 2.66–2.25 | 13 | 4.2 / 0.35 / 1.0 |
-| 5 | uptown | 4000–5500 | 5.9–7.7 min | 13.30–14.20 | 0.60 | 1.12 | 1.3–1.8 | .15/.45/.32/.08 | 0.42–0.33 | 1.24–1.30 | 1.68–1.80 | 2.25–1.80 | 13–14 | 3.6 / 0.3 / 0.9 |
-| 6 | longHaul | 5500–7500 | 7.7–10.0 min | 14.20–15.00 | 0.60 | 1.05 | 1.25–1.7 | .10/.42/.40/.08 | 0.33–0.26 | 1.30–1.38 | 1.80–1.96 | 1.80–1.50 | 14 | 3.0 / 0.3 / 0.8 |
-| 7 | noMercy | 7500+ | 10.0+ min | 15.00–16.00 | 0.60 | 1.0 | 1.2–1.6 | .08/.40/.45/.07 | 0.26–0.20 | 1.38–1.40 | 1.96–2.00 | 1.50 | 14–15 | 3.0 / 0.3 / 0.8 |
+| 0 | warmUp | 0–400 | 0.0–0.7 min | 9.00–9.64 | 0.80–0.77 | 1.8 | 1.8–2.6 | .80/.12/0/.08 | 0.40–0.37 | 1.00–1.03 | 1.20–1.25 | – | 12 | 6.0 / 0 / 2.0 |
+| 1 | sidewalk | 400–1000 | 0.7–1.7 min | 9.64–10.50 | 0.77–0.73 | 1.6 | 1.6–2.3 | .55/.35/0/.10 | 0.37–0.32 | 1.03–1.07 | 1.25–1.33 | – | 12 | 4.5 / 0.3 / 1.5 |
+| 2 | blockParty | 1000–1800 | 1.7–2.9 min | 10.50–11.54 | 0.73–0.68 | 1.45 | 1.5–2.1 | .40/.42/.08/.10 | 0.32–0.27 | 1.07–1.12 | 1.33–1.44 | – | 12–13 | 3.4 / 0.4 / 1.2 |
+| 3 | pigeonSquare | 1800–2800 | 2.9–4.3 min | 11.54–12.44 | 0.68–0.61 | 1.3 | 1.4–2.0 | .30/.45/.15/.10 | 0.27–0.21 | 1.12–1.19 | 1.44–1.57 | 3.00–2.66 | 13 | 2.6 / 0.4 / 1.0 |
+| 4 | rushHour | 2800–4000 | 4.3–5.9 min | 12.44–13.30 | 0.61–0.60 | 1.2 | 1.35–1.9 | .22/.45/.25/.08 | 0.21–0.17 | 1.19–1.24 | 1.57–1.68 | 2.66–2.25 | 13 | 2.0 / 0.35 / 1.0 |
+| 5 | uptown | 4000–5500 | 5.9–7.7 min | 13.30–14.20 | 0.60 | 1.12 | 1.3–1.8 | .15/.45/.32/.08 | 0.17–0.13 | 1.24–1.30 | 1.68–1.80 | 2.25–1.80 | 13–14 | 1.7 / 0.3 / 0.9 |
+| 6 | longHaul | 5500–7500 | 7.7–10.0 min | 14.20–15.00 | 0.60 | 1.05 | 1.25–1.7 | .10/.42/.40/.08 | 0.13–0.10 | 1.30–1.38 | 1.80–1.96 | 1.80–1.50 | 14 | 1.5 / 0.3 / 0.8 |
+| 7 | noMercy | 7500+ | 10.0+ min | 15.00–16.00 | 0.60 | 1.0 | 1.2–1.6 | .08/.40/.45/.07 | 0.10–0.08 | 1.38–1.40 | 1.96–2.00 | 1.50 | 14–15 | 1.5 / 0.3 / 0.8 |
 
 Difficulty levers per section: speed, density (gapScale × authored chunk gaps, plus seam gaps), chunk tier weights, new obstacle types, pigeon frequency and tracking time, mob regrowth, and fewer bananas.
 
@@ -176,13 +178,19 @@ Obstacles per 100 m stay about flat while obstacles per minute rise with speed. 
 
 Bot model (an assumption until real run logs exist): hit chance per obstacle = baseHit × (1 + 1.1·(v − 9)/7) × tier (easy 1, medium 1.25, hard 1.6; pigeons 1.3 and more as tracking shortens). baseHit is 2% for good, 5.5% for average, 12% for weak. The bot drops peels when the mob is close and saves lids for hard chunks and pigeons.
 
-| skill | p25 | median | p75 | median time | ≥1 km | ≥2 km | ≥5 km | ended by mob | hits/km |
-|---|---|---|---|---|---|---|---|---|---|
-| good | 3,235 m | 4,311 m | 6,031 m | 6.2 min | 97% | 92% | 38% | 58% | 1.6 |
-| average | 1,023 m | 1,701 m | 2,518 m | 2.8 min | 76% | 42% | 0% | 18% | 3.5 |
-| weak | 375 m | 595 m | 884 m | 1.1 min | 19% | 0% | 0% | 7% | 6.4 |
+Mash success in the bot: good 97%, average 88%, weak 65%, minus 4 points per tap above 12.
 
-Shape: obstacles end most short runs (bananas run out); the mob ends most long runs, because late hits cost most of the bar and regrowth is slow. Achievement check: "Went for a Jog" Bronze 1 km is common, Silver 5 km is for good players, Gold 10 km is about 1% of good runs, Platinum 25 km is extreme. That fits a ladder.
+2026-12-14 rules (current config):
+
+| skill | p25 | median | p75 | median time | ≥1 km | ≥2 km | ≥5 km | caught with 1 banana | failed mash | escapes / run | runs with 0 escapes | mash success | hits/km | bananas picked / run |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| good | 3,256 m | 4,303 m | 5,463 m | 6.3 min | 98% | 93% | 34% | 79% | 21% | 1.89 | 10% | 90% | 1.6 | 12.7 |
+| average | 1,120 m | 1,703 m | 2,359 m | 2.9 min | 78% | 37% | 0% | 73% | 27% | 1.48 | 13% | 85% | 3.5 | 6.0 |
+| weak | 271 m | 541 m | 851 m | 1.0 min | 15% | 0% | 0% | 52% | 48% | 0.77 | 37% | 62% | 6.5 | 1.9 |
+
+100% of runs end by the mob (the two columns add to 100%). Typical good run: first catch around 3.3 km, a mash escape, a banana found, maybe a second escape, then caught on 1 banana. Achievement ladder still fits: Bronze 1 km common, Silver 5 km for a third of good runs, Gold 10 km is now under 1% of good runs.
+
+Before the revamp (hits cost 1 banana; for comparison): good median 4,311 m, average 1,701 m, weak 595 m; 58% / 18% / 7% of runs ended by the mob, 0 escapes in 1,200 runs.
 
 ## 12. Tutorial and debug
 
@@ -195,11 +203,36 @@ Debug: readout on, live edit on, colliders off, forceSeed 0 (random), startDista
 
 ## 14. Open questions and values I'm unsure of
 
-1. **Mash escape is nearly unreachable** (design question for Terrence and the gdd-writer). The mob only gains on hits, and every hit takes a banana first, so Gerald almost never has 3 bananas when caught: 0 escapes in 1,200 sim runs. A what-if, "judge the mash on bananas before the hit that let the mob catch up" (`--catch-prehit`), gives about 0.1 escapes per good run. Another option is a slow late-run mob creep, but that breaks "never hit = never caught".
+1. **Escapes are now common, maybe too common.** Resolved the old "0 escapes" problem (2026-12-14), but every run starts on 3 bananas and hits no longer take them, so the first catch is always a mash: escapes per run can't go much below the mash success rate (~0.9 for good players). Sim: good 1.9 escapes per run, above the old "1 every 1-3 runs" target. Cutting late bananas further barely helps (0.7/km late gave 1.7), because most good runs find one banana between catches. If Terrence wants fewer, the levers are a lower escapeGap (the next catch comes sooner, before a banana turns up) or more mash taps. startBananas doesn't help: 2 still qualifies for the first mash. My view: an escape about twice a run is a good moment and fine for now.
 2. **visibleAheadM 12.5 m** is my camera assumption (A14 scale, Gerald at 15% from the left). It sets the 16 m/s speed cap and the rider warning. The game-script-writer must confirm the camera shows at least this much road.
-3. **Mob surge** (hitSurgeFrac 0.6 for 1 s) is my addition, needed for the mob to matter at all. It's a tuning value, but it changes how a hit looks (the mob lunges), so it needs a nod from the GDD writer and Terrence.
+3. **Mob surge** (hitSurgeFrac 1.2 for 1 s since 2026-12-14; was 0.6) is my addition, needed for the mob to matter at all. The mob visibly lunges to 2.2× speed after a hit; animation should sell it. Needs a nod from the GDD writer and Terrence.
 4. **"Recovery time"** reading (section 6).
 5. **Clothesline is lid-clearable** per A7's "clears everything". The earlier suggestion excluded it.
 6. Collider sizes and obstacle sizes need the art director's sprite sizes.
 7. Bot hit chances are guesses; replace with device run logs (plan step 5).
 8. Espresso rate (0.3-0.4/km) makes "Over-Caffeinated, Seriously" Silver (5 in one run) need about 14 km. Achievement thresholds aren't in balance.json yet; tune them together later.
+
+## 15. 2026-12-14 revamp: obstacles slow, only the mob costs bananas
+
+Terrence (2026-12-14): "instead of hits with obstacles costing bananas they only slow you down. the mob is the only thing that costs bananas. make bananas more sparing as the level goes on."
+
+**What changed in config/balance.json (1.1.0-endless):**
+
+| key | before | after | why |
+|---|---|---|---|
+| health.obstacleDamage | 1 | **0** | Hits cost no bananas. HealthModel returns `Ignored` and RunDirector still applies slow, surge, invulnerability and recovery. |
+| obstacles[].damage (all 6), pigeon.damage | 1 | **0** | Per-obstacle damage overrides obstacleDamage when > 0, so these had to go to 0 too. |
+| health.mobCatchDamage, health.mashEscapeMinBananas | 2, 3 | deleted | Retired by the game-script-writer on 2026-12-13; code no longer reads them. |
+| mob.hitSurgeFrac | 0.6 | **1.2** | The surge is now the only way mistakes end runs. |
+| mob.startGap / maxGap | 12 / 18 m | **15 / 24 m** | With a bigger surge, an 18 m bar made a single hit at 13 m/s a catch. 24 m keeps one early hit at 59% of the bar and one 13 m/s hit at 85%. |
+| espresso.mobGapOnStart | 18 m | **24 m** | Still "full bar". |
+| endless.curves.mobRegrowRate | 1.0 → 0.2 | **0.4 → 0.08** (×0.4) | Hits must accumulate. With the old regrowth a good player shook off nearly every hit and runs went 8+ km. |
+| endless.sections[].bananaPerKm | 6, 6, 5.4, 4.8, 4.2, 3.6, 3, 3 | **6, 4.5, 3.4, 2.6, 2.0, 1.7, 1.5, 1.5** | Scarcer with distance (4× drop). Section step values only; no new curve key. |
+
+Unchanged: catch rule (≥ 2 bananas at the catch → mash, success leaves 1; 1 banana or failed mash → game over), escapeGap 12 m, mash taps curve, hit speed loss, invulnerability and recovery curves, all fairness values.
+
+**Sweep (120-300 bot runs per point, good / average / weak median m, good escapes per run):** old mob values with no banana loss: 8,329 / 3,856 / 1,285, 3.0. Surge 1.0: 5,492 / 2,386 / 700. Surge 1.0 + regrow ×0.7: 5,025 / 2,175 / 669. Surge 1.4 + regrow ×0.7 on an 18 m bar: 3,506 / 1,467 / 499 but one 13 m/s hit = catch, rejected. Surge 1.0, 24 m bar, regrow ×0.45: 4,556 / 2,138 / 634. **Chosen: surge 1.2, 24 m bar, start 15, regrow ×0.4: 4,303 / 1,703 / 541, 1.9 escapes.** Banana schedules from 3.0/km down to 0.7/km late moved good escapes only 1.9 → 1.7 and run length under 5%.
+
+**Rule of thumb now:** a clean run is never caught; early, two hits within about 15 s are a catch; from about 3 km, two hits almost anywhere in the same minute are a catch; past 8 km, one hit from a full bar nearly is.
+
+**Note for the game code:** no code change is required; obstacleDamage 0 falls through to `HitResult.Ignored` and RunDirector carries on with the slow, surge, invulnerability and recovery. Cosmetic follow-ups for the game-script-writer: the HitEvent still fires with unchanged BananasLeft (the HUD should not play a "lost a banana" effect on it), and the tutorial's "bananasHit" step text needs rewording (hits slow you; the mob takes bananas).
