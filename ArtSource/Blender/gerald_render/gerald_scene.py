@@ -54,6 +54,7 @@ def parse_args():
     p = argparse.ArgumentParser(description="Build Gerald's animation render scene")
     p.add_argument("--model", help="FBX, GLB/glTF, OBJ or .blend file with Gerald (rigged or not)")
     p.add_argument("--standin", action="store_true", help="build a primitive stand-in gorilla instead")
+    p.add_argument("--rigged", help="a .blend from rig_gerald.py + gerald_takes.py (already placed and animated)")
     p.add_argument("--front", default="-Y", choices=["-Y", "+Y", "+X", "-X"],
                    help="which way the model faces after import (Blender front is -Y)")
     p.add_argument("--height", type=float, default=0.0,
@@ -291,7 +292,7 @@ def setup_render(cfg):
     cz = (h / ppm) / 2 - cfg["ground_px"] / ppm
     cams = {}
     for name, loc, rot in (
-        ("CAM_side", (0.0, -10.0, cz), (math.pi / 2, 0, 0)),
+        ("CAM_side", (cfg.get("side_camera_x_m", 0.0), -10.0, cz), (math.pi / 2, 0, 0)),
         ("CAM_back", (-10.0, 0.0, cz), (math.pi / 2, 0, -math.pi / 2)),
     ):
         cam = bpy.data.objects.get(name)
@@ -394,6 +395,26 @@ def build_timeline(cfg, arm):
     carry.mute = True
 
 
+def add_carry_lid(arm, ppm):
+    """Placeholder trash-can lid in the left hand for pass B (swap for the real prop later)."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.30, depth=0.04)
+    lid = bpy.context.object
+    lid.name = "PROP_carry_item"
+    m = bpy.data.materials.new("M_lid")
+    m.diffuse_color = (0.55, 0.58, 0.62, 1)
+    lid.data.materials.append(m)
+    bone = arm.pose.bones["hand.L"]
+    mw = arm.matrix_world @ bone.matrix
+    lid.parent, lid.parent_type, lid.parent_bone = arm, "BONE", "hand.L"
+    # lid face toward the camera, centred just past the fingers
+    tip = arm.matrix_world @ arm.pose.bones["fingers.L"].tail
+    lid.matrix_world = Matrix.Translation(tip + Vector((0, -0.05, 0))) @ Matrix.Rotation(math.pi / 2, 4, "X")
+    toonify(m)
+    add_outline(lid, ppm)
+    lid.hide_render = True
+    return lid
+
+
 # ---------------------------------------------------------------- main
 
 def main():
@@ -405,17 +426,24 @@ def main():
         import standin_gorilla
         objs = standin_gorilla.build()
         front = "+X"
+    elif args.rigged:
+        bpy.ops.wm.open_mainfile(filepath=os.path.abspath(args.rigged))
+        objs = [o for o in bpy.data.objects if o.type in {"MESH", "ARMATURE"}]
+        front = None
     elif args.model:
         objs = import_model(os.path.abspath(args.model))
         front = args.front
     else:
         raise SystemExit("Pass --model <file> or --standin")
-    place_model(objs, front, args.height)
-    apply_look(objs, cfg["pixels_per_metre"])
+    if front is not None:
+        place_model(objs, front, args.height)
+    apply_look([o for o in objs if o.name != "PROP_carry_item"], cfg["pixels_per_metre"])
     setup_render(cfg)
     arm = find_armature(objs)
     if args.standin:
         standin_gorilla.animate(arm, cfg)
+    if args.rigged and "PROP_carry_item" not in bpy.data.objects:
+        add_carry_lid(arm, cfg["pixels_per_metre"])
     build_timeline(cfg, arm)
     if not any(o.name == "PROP_carry_item" for o in bpy.data.objects):
         print("[gerald] tip: name the held item PROP_carry_item; pass B shows it, A and C hide it")

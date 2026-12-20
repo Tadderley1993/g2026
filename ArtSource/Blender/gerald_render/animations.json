@@ -4,7 +4,9 @@
   "gap_between_takes": 4,
   "pixels_per_metre": 256,
   "_ppm_doc": "2x the game's 128 PPU. Import the sheets in Unity at 256 PPU.",
-  "canvas_px": [640, 640],
+  "canvas_px": [896, 640],
+  "side_camera_x_m": 0.3,
+  "_side_camera_doc": "The side camera sits 0.3 m ahead of Gerald's origin because the knuckle-gallop and slide reach forward. make_sprite_sheets.py corrects the pivot for it.",
   "ground_px": 16,
   "takes": [
     {"take": 1, "name": "run", "length": 12, "passes": ["A", "B", "C"], "animations": [

@@ -15,6 +15,8 @@ render plan in the runner doc: 9 takes on one timeline, rendered in 3 passes.
 |---|---|
 | `animations.json` | The take and frame table from the runner doc. The single source for markers, rendering and cutting |
 | `gerald_scene.py` | Imports the model (or builds a stand-in), applies the comic look, cameras, render settings, NLA takes and markers, saves `ArtSource/Blender/gerald_anim.blend` |
+| `rig_gerald.py` | Fits the gorilla skeleton (25 deform bones, IK hand/foot targets, knee and elbow poles) to a model and skins it with automatic weights |
+| `gerald_takes.py` | Keys the 9 takes and the carry pose on that rig as pose dictionaries (easy to tweak by number) |
 | `standin_gorilla.py` | Blocky test gorilla with a placeholder run, idle and carry pose |
 | `render_passes.py` | Renders passes A, B and C to `ArtSource/Renders/gerald/<side, side_carry, back>/####.png` |
 | `uv_audit.py` | Checks a model's unwrap: islands, flipped faces, overlaps, stretch and texel density, with checker, density heatmap and texture renders (front, side, back, head, hands) plus a UV layout image |
@@ -29,6 +31,20 @@ render plan in the runner doc: 9 takes on one timeline, rendered in 3 passes.
   bottom, Gerald centred on x = 0 and facing right. Import sheets in Unity at **256 PPU**; the pivot
   for each animation is in `gerald_sprites.json`.
 - Root stays in place. The game moves Gerald.
+
+## Full rebuild from a model
+
+```
+python rig_gerald.py --model models/gerald_uv_v2.glb --front=-X --out ../gerald_rigged.blend
+python gerald_takes.py --rig ../gerald_rigged.blend --out ../gerald_takes.blend
+python gerald_scene.py --rigged ../gerald_takes.blend --out ../gerald_anim.blend
+python render_passes.py --blend ../gerald_anim.blend
+python make_sprite_sheets.py
+```
+
+To swap in a new model later, re-run the first line with the new file: the skeleton is placed by
+proportions of the model's height, so the same takes apply. If the new model's proportions differ a lot,
+adjust `JOINTS` in rig_gerald.py.
 
 ## Commands
 

@@ -44,12 +44,13 @@ def main():
     starts = layout(cfg)
     cw_full, ch_full = cfg["canvas_px"]
     ground_row = ch_full - cfg["ground_px"]  # image row of Gerald's feet
-    origin_col = cw_full / 2  # image column of x = 0
+    side_off = cfg.get("side_camera_x_m", 0.0) * cfg["pixels_per_metre"]
     os.makedirs(args.out, exist_ok=True)
     index = {"pixels_per_unit": cfg["pixels_per_metre"], "animations": []}
 
     for pid, pcfg in cfg["passes"].items():
         folder = os.path.join(args.renders, pcfg["label"])
+        origin_col = cw_full / 2 - (side_off if pcfg["camera"] == "CAM_side" else 0)  # image column of x = 0
         if not os.path.isdir(folder):
             continue
         for t in cfg["takes"]:
