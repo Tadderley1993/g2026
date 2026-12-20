@@ -40,7 +40,7 @@ blender -b ..\gerald_anim.blend -P render_passes.py
 python make_sprite_sheets.py
 ```
 
-Useful flags: `--front -Y|+Y|+X|-X` (which way the model faces, Blender's front is -Y),
+Useful flags: `--front=-X` (use the = form; -Y, +Y, +X or -X) (which way the model faces, Blender's front is -Y),
 `--height 1.6` (scale to a height in metres), `--standin` (test gorilla instead of a model),
 `render_passes.py --passes A --takes 1,9` (render only some of it).
 
