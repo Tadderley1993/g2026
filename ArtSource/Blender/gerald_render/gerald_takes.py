@@ -74,6 +74,10 @@ class Rig:
                 if "rot" in v:
                     pb.rotation_euler = Euler([R(a) for a in v["rot"]])
             else:
+                if k.startswith("fingers."):
+                    # poses give the curl as X (negative = into a fist); the palms face the body, so the
+                    # real curl axis is the bone's Z, mirrored between sides
+                    v = (0, v[1], v[0] if k.endswith("R") else -v[0])
                 pb.rotation_euler = Euler([R(a) for a in v])
 
     def key(self, frame):
@@ -195,25 +199,49 @@ def limb_path(phase, contact, stride, lift):
     return -stride / 2 + stride * smooth(u), lift * math.sin(math.pi * u)
 
 
+def path_at(points, u):
+    """Piecewise-linear point on [(u, x, z), ...] (u ascending from 0 to 1)."""
+    for (u0, x0, z0), (u1, x1, z1) in zip(points, points[1:]):
+        if u <= u1:
+            k = 0 if u1 == u0 else (u - u0) / (u1 - u0)
+            k = smooth(k)
+            return lerp(x0, x1, k), lerp(z0, z1, k)
+    return points[-1][1], points[-1][2]
+
+
+# Run v2 (2026-12-20), matched to Terrence's reference clip: a steady knuckle-run where diagonal
+# limbs move together (left arm with right leg). The reference cycle is 16 frames at 24 fps; it is
+# resampled to the 12-frame loop. Key reads from the clip: back nearly level with the shoulders a
+# little higher than the hips, head low and forward, long straight arm reaches onto the knuckles,
+# and the free leg kicking up high behind before it swings forward under the belly.
+# Paths are (cycle position, x, z) offsets in metres (1.9 m units) from the IK target's rest spot.
+LEG_PATH = [(0.00, 0.10, 0.0), (0.45, -0.32, 0.0),            # planted, body passes over it
+            (0.60, -0.44, 0.40), (0.80, -0.16, 0.28), (1.00, 0.10, 0.0)]  # kick up behind, swing through
+ARM_PATH = [(0.00, 0.28, 0.0), (0.50, -0.24, 0.0),            # knuckles down, pushing back
+            (0.68, -0.16, 0.20), (0.86, 0.22, 0.14), (1.00, 0.28, 0.0)]   # lift with a bent elbow, reach
+ARM_CENTRE = (0.73, -0.52)  # hand target offset (x, z) for the stride centre
+PHASE = {"arm.L": 0.0, "leg.R": 0.04, "arm.R": 0.5, "leg.L": 0.54}
+
+
 def run_pose(t, carry=False):
-    """Gallop pose at cycle position t in [0, 1)."""
+    """Knuckle-run pose at cycle position t in [0, 1)."""
     p = dict(STANCE)
-    tau = 2 * math.pi * t
-    # body: two bobs per cycle would read as trotting; a gallop has one big heave
-    bob = 0.07 * math.sin(tau - 0.8)
-    pitch = 8 * math.sin(tau + 0.6)
-    p["pelvis"] = {"loc": (0.0, 0, -0.25 + bob), "rot": (50 + pitch, 0, 0)}
-    p["spine"] = (15 - 0.6 * pitch, 0, 0)
-    p["chest"] = (5 - 0.4 * pitch, 0, 0)
-    p["neck"] = (-40 + 0.8 * pitch, 0, 0)
-    p["head"] = (-32 + 0.6 * pitch, 0, 0)
-    for s, off in (("L", 0.0), ("R", 0.10)):
-        dx, dz = limb_path(t + off, 0.40, 0.56, 0.18)
-        p[f"ik_foot.{s}"] = {"loc": (dx - 0.14, 0, dz), "rot": (-25 * max(0.0, math.sin(math.pi * ((t + off) % 1.0 - 0.42) / 0.58)) if (t + off) % 1.0 > 0.42 else 0, 0, 0)}
-    for s, off in (("L", 0.50), ("R", 0.60)):
-        dx, dz = limb_path(t + off, 0.40, 0.70, 0.24)
+    stride = 4 * math.pi * t  # two strides (one per side) per cycle
+    bob = 0.025 * math.cos(stride)
+    p["pelvis"] = {"loc": (0.0, 0, -0.10 + bob), "rot": (68 + 2 * math.sin(stride), 0, 4 * math.sin(2 * math.pi * t))}
+    p["spine"] = (16, 0, 0)
+    p["chest"] = (6 - 2 * math.sin(stride), 7 * math.sin(2 * math.pi * t), 0)  # shoulders swing with the arms
+    p["neck"] = (-35, -4 * math.sin(2 * math.pi * t), 0)
+    p["head"] = (-40 + 2 * math.sin(stride), 0, 0)
+    for s in SIDES:
+        u = (t + PHASE[f"leg.{s}"]) % 1.0
+        x, z = path_at(LEG_PATH, u)
+        lift = math.sin(math.pi * (u - 0.45) / 0.55) if u > 0.45 else 0.0
+        p[f"ik_foot.{s}"] = {"loc": (x, 0, z), "rot": (70 * lift, 0, 0)}  # sole turns up behind in the kick
+        u = (t + PHASE[f"arm.{s}"]) % 1.0
+        x, z = path_at(ARM_PATH, u)
         side = -0.15 if s == "L" else 0.15
-        p[f"ik_hand.{s}"] = {"loc": (0.78 + dx, side, -0.52 + dz)}
+        p[f"ik_hand.{s}"] = {"loc": (ARM_CENTRE[0] + x, side, ARM_CENTRE[1] + z)}
     if carry:
         p.update(CARRY_ARM)
     return p
@@ -495,13 +523,14 @@ def take09_idle_start(rig, length):
     keys = [(1, idle(0.0)), (3, idle(0.125)), (5, idle(0.25)), (7, mix_pose(idle(0.375), scratch, 0.6)),
             (8, scratch), (9, scratch2), (10, scratch), (11, scratch2), (12, mix_pose(scratch, idle(0.75), 0.6)),
             (14, idle(0.875)), (16, idle(1.0)),
-            (17, air(pitch=10, tuck=0.20, arms=ARMS_UP)),
-            (18, over(run_pose(0.0), pelvis={"loc": (0, 0, -0.36), "rot": (45, 0, 0)},
-                      **arm_fk("L", (70, 0, 40), (120, 0, 0), fingers=(-100, 0, 0)),
-                      **{"upper_arm.R": (70, 0, -40), "forearm.R": (120, 0, 0), "ik_arm.R": 0.0})),
-            (19, over(STAND, chest=(-10, 0, 0), **arm_fk("L", (80, 0, 30), (130, 0, 0), fingers=(-100, 0, 0)))),
-            (20, over(STAND, chest=(-12, 0, 0), **arm_fk("R", (80, 0, -30), (130, 0, 0), fingers=(-100, 0, 0)))),
-            (21, mix_pose(STAND, run_pose(0.0), 0.5)), (22, run_pose(0.0))]
+            (17, over(STAND, pelvis={"loc": (0, 0, -0.08), "rot": (30, 0, 0)}, neck=(-25, 0, 0), head=(-20, 0, 0),
+                      **{"upper_arm.L": (30, 0, 8), "upper_arm.R": (30, 0, -8)})),
+            (18, over(STAND, pelvis={"loc": (0, 0, -0.14), "rot": (45, 0, 0)}, spine=(14, 0, 0), neck=(-30, 0, 0),
+                      head=(-30, 0, 0), **{"upper_arm.L": (45, 0, 8), "upper_arm.R": (45, 0, -8),
+                                           "forearm.L": (5, 0, 0), "forearm.R": (5, 0, 0)})),
+            (19, mix_pose(run_pose(0.0), over(STAND, pelvis={"loc": (0, 0, -0.18), "rot": (52, 0, 0)}), 0.4)),
+            (20, run_pose(0.80)),
+            (21, run_pose(0.90)), (22, run_pose(0.0))]
     return key_poses(rig, "take09_idle_start", keys, length)
 
 

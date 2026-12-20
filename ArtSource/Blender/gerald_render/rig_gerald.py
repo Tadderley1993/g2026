@@ -148,6 +148,42 @@ def add_constraints(arm):
         arm.pose.bones[f"hand.{s}"].constraints["IK_rot"].influence = 0.0
 
 
+def fix_finger_weights(body, arm):
+    """Automatic weights leave the fingers on the hand bone, so they cannot curl into a fist.
+    Hand everything past the knuckles to the fingers bone, with a short blend at the knuckles."""
+    mw = body.matrix_world
+    groups = {g.name: g for g in body.vertex_groups}
+    for s in SIDES_LR:
+        fb = arm.data.bones[f"fingers.{s}"]
+        k = arm.matrix_world @ fb.head_local
+        t = arm.matrix_world @ fb.tail_local
+        axis = (t - k).normalized()
+        length = (t - k).length
+        reach = 0.09 * STAND_HEIGHT
+        keep = {f"fingers.{s}", f"hand.{s}"}
+        for v in body.data.vertices:
+            co = mw @ v.co
+            d = (co - k).dot(axis)
+            if d < -0.015 * STAND_HEIGHT or d > length * 1.6:
+                continue
+            closest = k + axis * max(0.0, min(d, length))
+            if (co - closest).length > reach:
+                continue
+            # only vertices already owned by this hand
+            names = {body.vertex_groups[g.group].name: g.weight for g in v.groups}
+            if names.get(f"hand.{s}", 0) + names.get(f"fingers.{s}", 0) < 0.3:
+                continue
+            w = max(0.0, min(1.0, (d + 0.015 * STAND_HEIGHT) / (0.03 * STAND_HEIGHT)))
+            for name in list(names):
+                if name not in keep:
+                    groups[name].remove([v.index])
+            groups[f"fingers.{s}"].add([v.index], w, "REPLACE")
+            groups[f"hand.{s}"].add([v.index], 1 - w, "REPLACE")
+
+
+SIDES_LR = ("L", "R")
+
+
 def skin(body, arm):
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
@@ -155,6 +191,7 @@ def skin(body, arm):
     bpy.context.view_layer.objects.active = arm
     ctrl = [b for b in arm.data.bones if b.name.startswith(CONTROL_PREFIXES)]
     bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    fix_finger_weights(body, arm)
     missing = [v.index for v in body.data.vertices if not v.groups]
     print(f"[rig] vertices with no weights: {len(missing)}")
     return missing

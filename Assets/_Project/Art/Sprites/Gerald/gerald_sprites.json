@@ -7,17 +7,17 @@
       "pass": "A",
       "take": 1,
       "frames": 12,
-      "columns": 6,
+      "columns": 7,
       "rows": 2,
       "cell": [
-        596,
-        452
+        562,
+        392
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.3342,
-        0.0265
+        0.3135,
+        0.023
       ],
       "source_frames": [
         1,
@@ -33,13 +33,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        442,
+        562,
         500
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3172,
+        0.3135,
         0.018
       ],
       "source_frames": [
@@ -56,13 +56,13 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        379,
+        384,
         524
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.2697,
+        0.2661,
         0.0019
       ],
       "source_frames": [
@@ -79,13 +79,13 @@
       "columns": 2,
       "rows": 1,
       "cell": [
-        308,
+        305,
         533
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2669,
+        0.2695,
         0.0019
       ],
       "source_frames": [
@@ -125,13 +125,13 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        382,
+        383,
         548
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.2178,
+        0.2198,
         0.0292
       ],
       "source_frames": [
@@ -148,14 +148,14 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        406,
-        451
+        566,
+        442
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2517,
-        0.0355
+        0.3025,
+        0.0362
       ],
       "source_frames": [
         36,
@@ -171,13 +171,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        273,
+        275,
         554
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.4073,
+        0.4116,
         0.0289
       ],
       "source_frames": [
@@ -194,13 +194,13 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        647,
+        648,
         466
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3311,
+        0.3306,
         0.0172
       ],
       "source_frames": [
@@ -217,13 +217,13 @@
       "columns": 2,
       "rows": 1,
       "cell": [
-        641,
+        642,
         270
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3248,
+        0.3243,
         0.0259
       ],
       "source_frames": [
@@ -240,14 +240,14 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        636,
-        262
+        637,
+        263
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.3195,
-        0.0382
+        0.319,
+        0.0418
       ],
       "source_frames": [
         50,
@@ -263,14 +263,14 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        503,
-        405
+        598,
+        398
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3205,
-        0.0395
+        0.3548,
+        0.0402
       ],
       "source_frames": [
         56,
@@ -286,14 +286,14 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        511,
-        431
+        562,
+        398
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3448,
-        0.0371
+        0.3135,
+        0.0402
       ],
       "source_frames": [
         63,
@@ -309,14 +309,14 @@
       "columns": 5,
       "rows": 1,
       "cell": [
-        539,
-        496
+        562,
+        500
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3473,
-        0.0242
+        0.3135,
+        0.022
       ],
       "source_frames": [
         69,
@@ -332,14 +332,14 @@
       "columns": 5,
       "rows": 1,
       "cell": [
-        568,
-        425
+        504,
+        401
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3102,
-        0.0376
+        0.3496,
+        0.0399
       ],
       "source_frames": [
         74,
@@ -358,14 +358,14 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        588,
-        458
+        587,
+        392
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3388,
-        0.0197
+        0.3002,
+        0.023
       ],
       "source_frames": [
         79,
@@ -381,14 +381,14 @@
       "columns": 7,
       "rows": 2,
       "cell": [
-        573,
-        439
+        570,
+        422
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3075,
-        0.0319
+        0.3249,
+        0.0379
       ],
       "source_frames": [
         83,
@@ -404,13 +404,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        406,
-        561
+        407,
+        560
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2,
+        0.1995,
         0.0018
       ],
       "source_frames": [
@@ -428,13 +428,13 @@
       "rows": 1,
       "cell": [
         420,
-        571
+        572
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
         0.1933,
-        0.0018
+        0.0017
       ],
       "source_frames": [
         98,
@@ -450,13 +450,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        331,
+        329,
         524
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2846,
+        0.2863,
         0.0019
       ],
       "source_frames": [
@@ -496,14 +496,14 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        567,
-        456
+        562,
+        398
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3302,
-        0.0351
+        0.3135,
+        0.0402
       ],
       "source_frames": [
         113,
@@ -519,14 +519,14 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        555,
-        431
+        562,
+        401
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3337,
-        0.0232
+        0.3135,
+        0.0224
       ],
       "source_frames": [
         121,
@@ -542,14 +542,14 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        387,
-        398
+        562,
+        391
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2072,
-        0.0226
+        0.3135,
+        0.023
       ],
       "source_frames": [
         129,
@@ -565,13 +565,13 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        387,
+        420,
         599
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3804,
+        0.3505,
         0.0267
       ],
       "source_frames": [
@@ -611,13 +611,13 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        449,
+        562,
         580
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3278,
+        0.3135,
         0.0276
       ],
       "source_frames": [
@@ -658,13 +658,13 @@
       "rows": 2,
       "cell": [
         591,
-        629
+        628
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
         0.3421,
-        0.0254
+        0.0255
       ],
       "source_frames": [
         157,
@@ -680,14 +680,14 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        389,
-        522
+        562,
+        507
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2242,
-        0.0307
+        0.3135,
+        0.0316
       ],
       "source_frames": [
         169,
@@ -700,17 +700,17 @@
       "pass": "A",
       "take": 8,
       "frames": 8,
-      "columns": 7,
+      "columns": 6,
       "rows": 2,
       "cell": [
-        561,
-        449
+        587,
+        392
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2927,
-        0.02
+        0.3428,
+        0.023
       ],
       "source_frames": [
         173,
@@ -726,14 +726,14 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        567,
-        456
+        578,
+        398
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.3302,
-        0.0351
+        0.3152,
+        0.0402
       ],
       "source_frames": [
         181,
@@ -749,13 +749,13 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        468,
+        562,
         444
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.1927,
+        0.3135,
         0.036
       ],
       "source_frames": [
@@ -772,13 +772,13 @@
       "columns": 11,
       "rows": 2,
       "cell": [
-        362,
+        364,
         578
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.2381,
+        0.2368,
         0.0156
       ],
       "source_frames": [
@@ -795,14 +795,14 @@
       "columns": 6,
       "rows": 1,
       "cell": [
-        387,
-        594
+        562,
+        543
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2202,
-        0.0152
+        0.3135,
+        0.0166
       ],
       "source_frames": [
         213,
@@ -818,14 +818,14 @@
       "columns": 6,
       "rows": 2,
       "cell": [
-        641,
-        463
+        643,
+        392
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.3108,
-        0.0259
+        0.274,
+        0.023
       ],
       "source_frames": [
         1,
@@ -841,13 +841,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        580,
+        642,
         567
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2417,
+        0.2745,
         0.0159
       ],
       "source_frames": [
@@ -933,13 +933,13 @@
       "columns": 4,
       "rows": 1,
       "cell": [
-        425,
+        426,
         640
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.1958,
+        0.1977,
         0.025
       ],
       "source_frames": [
@@ -956,14 +956,14 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        544,
-        496
+        638,
+        478
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.1879,
-        0.0323
+        0.2683,
+        0.0335
       ],
       "source_frames": [
         36,
@@ -979,13 +979,13 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        322,
+        324,
         640
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.3453,
+        0.3494,
         0.025
       ],
       "source_frames": [
@@ -1071,14 +1071,14 @@
       "columns": 3,
       "rows": 1,
       "cell": [
-        647,
-        423
+        702,
+        398
       ],
       "fps": 24,
       "loop": false,
       "pivot": [
-        0.2491,
-        0.0378
+        0.3023,
+        0.0402
       ],
       "source_frames": [
         56,
@@ -1094,14 +1094,14 @@
       "columns": 9,
       "rows": 2,
       "cell": [
-        426,
-        452
+        430,
+        393
       ],
       "fps": 24,
       "loop": true,
       "pivot": [
-        0.4953,
-        0.0265
+        0.5,
+        0.0229
       ],
       "source_frames": [
         1,
