@@ -17,6 +17,7 @@ render plan in the runner doc: 9 takes on one timeline, rendered in 3 passes.
 | `gerald_scene.py` | Imports the model (or builds a stand-in), applies the comic look, cameras, render settings, NLA takes and markers, saves `ArtSource/Blender/gerald_anim.blend` |
 | `standin_gorilla.py` | Blocky test gorilla with a placeholder run, idle and carry pose |
 | `render_passes.py` | Renders passes A, B and C to `ArtSource/Renders/gerald/<side, side_carry, back>/####.png` |
+| `uv_audit.py` | Checks a model's unwrap: islands, flipped faces, overlaps, stretch and texel density, with checker, density heatmap and texture renders (front, side, back, head, hands) plus a UV layout image |
 | `make_sprite_sheets.py` | Cuts the frames into one sheet per animation plus `gerald_sprites.json` (cell size, fps, loop, pivot, events). Needs Pillow, not Blender |
 
 ## Look and size
