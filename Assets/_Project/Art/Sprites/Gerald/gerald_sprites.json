@@ -1,0 +1,1112 @@
+{
+  "pixels_per_unit": 256,
+  "animations": [
+    {
+      "name": "run",
+      "file": "gerald_run.png",
+      "pass": "A",
+      "take": 1,
+      "frames": 12,
+      "columns": 7,
+      "rows": 2,
+      "cell": [
+        562,
+        392
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.3135,
+        0.023
+      ],
+      "source_frames": [
+        1,
+        12
+      ]
+    },
+    {
+      "name": "jump_takeoff",
+      "file": "gerald_jump_takeoff.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        562,
+        500
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.018
+      ],
+      "source_frames": [
+        17,
+        19
+      ]
+    },
+    {
+      "name": "jump_rise",
+      "file": "gerald_jump_rise.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        384,
+        524
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.2661,
+        0.0019
+      ],
+      "source_frames": [
+        20,
+        23
+      ]
+    },
+    {
+      "name": "apex",
+      "file": "gerald_apex.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "cell": [
+        305,
+        533
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2695,
+        0.0019
+      ],
+      "source_frames": [
+        24,
+        25
+      ]
+    },
+    {
+      "name": "double_jump",
+      "file": "gerald_double_jump.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        608,
+        560
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.5365,
+        0.0286
+      ],
+      "source_frames": [
+        26,
+        31
+      ]
+    },
+    {
+      "name": "fall",
+      "file": "gerald_fall.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        383,
+        548
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.2198,
+        0.0292
+      ],
+      "source_frames": [
+        32,
+        35
+      ]
+    },
+    {
+      "name": "land",
+      "file": "gerald_land.png",
+      "pass": "A",
+      "take": 2,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        566,
+        442
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3025,
+        0.0362
+      ],
+      "source_frames": [
+        36,
+        38
+      ]
+    },
+    {
+      "name": "fast_drop",
+      "file": "gerald_fast_drop.png",
+      "pass": "A",
+      "take": 3,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        275,
+        554
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.4116,
+        0.0289
+      ],
+      "source_frames": [
+        43,
+        45
+      ]
+    },
+    {
+      "name": "hard_land_slide",
+      "file": "gerald_hard_land_slide.png",
+      "pass": "A",
+      "take": 3,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        648,
+        466
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3306,
+        0.0172
+      ],
+      "source_frames": [
+        46,
+        49
+      ]
+    },
+    {
+      "name": "slide_enter",
+      "file": "gerald_slide_enter.png",
+      "pass": "A",
+      "take": 3,
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "cell": [
+        642,
+        270
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3243,
+        0.0259
+      ],
+      "source_frames": [
+        48,
+        49
+      ]
+    },
+    {
+      "name": "slide",
+      "file": "gerald_slide.png",
+      "pass": "A",
+      "take": 3,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        637,
+        263
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.319,
+        0.0418
+      ],
+      "source_frames": [
+        50,
+        55
+      ]
+    },
+    {
+      "name": "slide_exit",
+      "file": "gerald_slide_exit.png",
+      "pass": "A",
+      "take": 3,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        598,
+        398
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3548,
+        0.0402
+      ],
+      "source_frames": [
+        56,
+        58
+      ]
+    },
+    {
+      "name": "grab",
+      "file": "gerald_grab.png",
+      "pass": "A",
+      "take": 4,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        562,
+        398
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0402
+      ],
+      "source_frames": [
+        63,
+        66
+      ]
+    },
+    {
+      "name": "grab_lid",
+      "file": "gerald_grab_lid.png",
+      "pass": "A",
+      "take": 4,
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "cell": [
+        562,
+        500
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.022
+      ],
+      "source_frames": [
+        69,
+        73
+      ]
+    },
+    {
+      "name": "throw_forward",
+      "file": "gerald_throw_forward.png",
+      "pass": "A",
+      "take": 4,
+      "frames": 5,
+      "columns": 5,
+      "rows": 1,
+      "cell": [
+        504,
+        401
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3496,
+        0.0399
+      ],
+      "source_frames": [
+        74,
+        78
+      ],
+      "events": {
+        "release": 2
+      }
+    },
+    {
+      "name": "drop_peel",
+      "file": "gerald_drop_peel.png",
+      "pass": "A",
+      "take": 4,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        587,
+        392
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3002,
+        0.023
+      ],
+      "source_frames": [
+        79,
+        82
+      ]
+    },
+    {
+      "name": "grab_espresso",
+      "file": "gerald_grab_espresso.png",
+      "pass": "A",
+      "take": 4,
+      "frames": 8,
+      "columns": 7,
+      "rows": 2,
+      "cell": [
+        570,
+        422
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3249,
+        0.0379
+      ],
+      "source_frames": [
+        83,
+        90
+      ]
+    },
+    {
+      "name": "grab_air",
+      "file": "gerald_grab_air.png",
+      "pass": "A",
+      "take": 5,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        407,
+        560
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.1995,
+        0.0018
+      ],
+      "source_frames": [
+        95,
+        97
+      ]
+    },
+    {
+      "name": "throw_air",
+      "file": "gerald_throw_air.png",
+      "pass": "A",
+      "take": 5,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        420,
+        572
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.1933,
+        0.0017
+      ],
+      "source_frames": [
+        98,
+        101
+      ]
+    },
+    {
+      "name": "drop_peel_air",
+      "file": "gerald_drop_peel_air.png",
+      "pass": "A",
+      "take": 5,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        329,
+        524
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2863,
+        0.0019
+      ],
+      "source_frames": [
+        102,
+        104
+      ]
+    },
+    {
+      "name": "throw_slide",
+      "file": "gerald_throw_slide.png",
+      "pass": "A",
+      "take": 5,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        650,
+        266
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3111,
+        0.0602
+      ],
+      "source_frames": [
+        105,
+        108
+      ]
+    },
+    {
+      "name": "stumble",
+      "file": "gerald_stumble.png",
+      "pass": "A",
+      "take": 6,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        562,
+        398
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0402
+      ],
+      "source_frames": [
+        113,
+        118
+      ]
+    },
+    {
+      "name": "head_bonk",
+      "file": "gerald_head_bonk.png",
+      "pass": "A",
+      "take": 6,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        562,
+        401
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0224
+      ],
+      "source_frames": [
+        121,
+        124
+      ]
+    },
+    {
+      "name": "look_back",
+      "file": "gerald_look_back.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        562,
+        391
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.023
+      ],
+      "source_frames": [
+        129,
+        132
+      ]
+    },
+    {
+      "name": "grabbed",
+      "file": "gerald_grabbed.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        420,
+        599
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3505,
+        0.0267
+      ],
+      "source_frames": [
+        133,
+        136
+      ]
+    },
+    {
+      "name": "struggle",
+      "file": "gerald_struggle.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        299,
+        565
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.499,
+        0.0018
+      ],
+      "source_frames": [
+        137,
+        142
+      ]
+    },
+    {
+      "name": "break_free",
+      "file": "gerald_break_free.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        562,
+        580
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0276
+      ],
+      "source_frames": [
+        143,
+        148
+      ]
+    },
+    {
+      "name": "dogpile",
+      "file": "gerald_dogpile.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 8,
+      "columns": 6,
+      "rows": 2,
+      "cell": [
+        591,
+        422
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3421,
+        0.0379
+      ],
+      "source_frames": [
+        149,
+        156
+      ]
+    },
+    {
+      "name": "revive",
+      "file": "gerald_revive.png",
+      "pass": "A",
+      "take": 7,
+      "frames": 8,
+      "columns": 6,
+      "rows": 2,
+      "cell": [
+        591,
+        628
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3421,
+        0.0255
+      ],
+      "source_frames": [
+        157,
+        164
+      ]
+    },
+    {
+      "name": "look_ahead",
+      "file": "gerald_look_ahead.png",
+      "pass": "A",
+      "take": 8,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        562,
+        507
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0316
+      ],
+      "source_frames": [
+        169,
+        172
+      ]
+    },
+    {
+      "name": "turn_left",
+      "file": "gerald_turn_left.png",
+      "pass": "A",
+      "take": 8,
+      "frames": 8,
+      "columns": 6,
+      "rows": 2,
+      "cell": [
+        587,
+        392
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3428,
+        0.023
+      ],
+      "source_frames": [
+        173,
+        180
+      ]
+    },
+    {
+      "name": "boost_launch",
+      "file": "gerald_boost_launch.png",
+      "pass": "A",
+      "take": 8,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        578,
+        398
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3152,
+        0.0402
+      ],
+      "source_frames": [
+        181,
+        186
+      ]
+    },
+    {
+      "name": "gate_fail",
+      "file": "gerald_gate_fail.png",
+      "pass": "A",
+      "take": 8,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        562,
+        444
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.036
+      ],
+      "source_frames": [
+        187,
+        192
+      ]
+    },
+    {
+      "name": "idle",
+      "file": "gerald_idle.png",
+      "pass": "A",
+      "take": 9,
+      "frames": 16,
+      "columns": 11,
+      "rows": 2,
+      "cell": [
+        364,
+        578
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.2368,
+        0.0156
+      ],
+      "source_frames": [
+        197,
+        212
+      ]
+    },
+    {
+      "name": "level_start",
+      "file": "gerald_level_start.png",
+      "pass": "A",
+      "take": 9,
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "cell": [
+        562,
+        543
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3135,
+        0.0166
+      ],
+      "source_frames": [
+        213,
+        218
+      ]
+    },
+    {
+      "name": "run_carry",
+      "file": "gerald_run_carry.png",
+      "pass": "B",
+      "take": 1,
+      "frames": 12,
+      "columns": 6,
+      "rows": 2,
+      "cell": [
+        643,
+        392
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.274,
+        0.023
+      ],
+      "source_frames": [
+        1,
+        12
+      ]
+    },
+    {
+      "name": "jump_takeoff_carry",
+      "file": "gerald_jump_takeoff_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        642,
+        567
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2745,
+        0.0159
+      ],
+      "source_frames": [
+        17,
+        19
+      ]
+    },
+    {
+      "name": "jump_rise_carry",
+      "file": "gerald_jump_rise_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        432,
+        619
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.2366,
+        0.0016
+      ],
+      "source_frames": [
+        20,
+        23
+      ]
+    },
+    {
+      "name": "apex_carry",
+      "file": "gerald_apex_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "cell": [
+        319,
+        625
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2577,
+        0.0016
+      ],
+      "source_frames": [
+        24,
+        25
+      ]
+    },
+    {
+      "name": "double_jump_carry",
+      "file": "gerald_double_jump_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 6,
+      "columns": 5,
+      "rows": 2,
+      "cell": [
+        779,
+        640
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.4765,
+        0.025
+      ],
+      "source_frames": [
+        26,
+        31
+      ]
+    },
+    {
+      "name": "fall_carry",
+      "file": "gerald_fall_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        426,
+        640
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.1977,
+        0.025
+      ],
+      "source_frames": [
+        32,
+        35
+      ]
+    },
+    {
+      "name": "land_carry",
+      "file": "gerald_land_carry.png",
+      "pass": "B",
+      "take": 2,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        638,
+        478
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2683,
+        0.0335
+      ],
+      "source_frames": [
+        36,
+        38
+      ]
+    },
+    {
+      "name": "fast_drop_carry",
+      "file": "gerald_fast_drop_carry.png",
+      "pass": "B",
+      "take": 3,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        324,
+        640
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.3494,
+        0.025
+      ],
+      "source_frames": [
+        43,
+        45
+      ]
+    },
+    {
+      "name": "hard_land_slide_carry",
+      "file": "gerald_hard_land_slide_carry.png",
+      "pass": "B",
+      "take": 3,
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "cell": [
+        716,
+        536
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2992,
+        0.0149
+      ],
+      "source_frames": [
+        46,
+        49
+      ]
+    },
+    {
+      "name": "slide_enter_carry",
+      "file": "gerald_slide_enter_carry.png",
+      "pass": "B",
+      "take": 3,
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "cell": [
+        710,
+        270
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.2932,
+        0.0259
+      ],
+      "source_frames": [
+        48,
+        49
+      ]
+    },
+    {
+      "name": "slide_carry",
+      "file": "gerald_slide_carry.png",
+      "pass": "B",
+      "take": 3,
+      "frames": 6,
+      "columns": 5,
+      "rows": 2,
+      "cell": [
+        705,
+        262
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.2882,
+        0.0382
+      ],
+      "source_frames": [
+        50,
+        55
+      ]
+    },
+    {
+      "name": "slide_exit_carry",
+      "file": "gerald_slide_exit_carry.png",
+      "pass": "B",
+      "take": 3,
+      "frames": 3,
+      "columns": 3,
+      "rows": 1,
+      "cell": [
+        702,
+        398
+      ],
+      "fps": 24,
+      "loop": false,
+      "pivot": [
+        0.3023,
+        0.0402
+      ],
+      "source_frames": [
+        56,
+        58
+      ]
+    },
+    {
+      "name": "run_back",
+      "file": "gerald_run_back.png",
+      "pass": "C",
+      "take": 1,
+      "frames": 12,
+      "columns": 9,
+      "rows": 2,
+      "cell": [
+        430,
+        393
+      ],
+      "fps": 24,
+      "loop": true,
+      "pivot": [
+        0.5,
+        0.0229
+      ],
+      "source_frames": [
+        1,
+        12
+      ]
+    }
+  ]
+}
