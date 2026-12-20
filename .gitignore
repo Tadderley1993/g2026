@@ -57,3 +57,6 @@ desktop.ini
 
 # IDE solution files Unity regenerates
 *.slnx
+
+# Raw Gerald animation frames (re-rendered from the .blend by ArtSource/Blender/gerald_render)
+ArtSource/Renders/gerald/

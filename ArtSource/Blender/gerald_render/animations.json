@@ -1,0 +1,70 @@
+{
+  "_doc": "Source of truth for Gerald's 9 takes (runner doc render plan, 2026-12-19). Frames count from 1 inside each take. gerald_scene.py lays the takes out on one timeline and turns every animation into <name>_start / <name>_end markers. make_sprite_sheets.py cuts the renders with the same table. 'blend' frames are rendered but not used.",
+  "fps": 24,
+  "gap_between_takes": 4,
+  "pixels_per_metre": 256,
+  "_ppm_doc": "2x the game's 128 PPU. Import the sheets in Unity at 256 PPU.",
+  "canvas_px": [640, 640],
+  "ground_px": 16,
+  "takes": [
+    {"take": 1, "name": "run", "length": 12, "passes": ["A", "B", "C"], "animations": [
+      {"name": "run", "frames": [1, 12], "loop": true}
+    ]},
+    {"take": 2, "name": "jump", "length": 22, "passes": ["A", "B"], "animations": [
+      {"name": "jump_takeoff", "frames": [1, 3], "loop": false},
+      {"name": "jump_rise", "frames": [4, 7], "loop": true},
+      {"name": "apex", "frames": [8, 9], "loop": false},
+      {"name": "double_jump", "frames": [10, 15], "loop": false},
+      {"name": "fall", "frames": [16, 19], "loop": true},
+      {"name": "land", "frames": [20, 22], "loop": false}
+    ]},
+    {"take": 3, "name": "drop_slide", "length": 16, "passes": ["A", "B"], "animations": [
+      {"name": "fast_drop", "frames": [1, 3], "loop": true},
+      {"name": "hard_land_slide", "frames": [4, 7], "loop": false},
+      {"name": "slide_enter", "frames": [6, 7], "loop": false},
+      {"name": "slide", "frames": [8, 13], "loop": true},
+      {"name": "slide_exit", "frames": [14, 16], "loop": false}
+    ]},
+    {"take": 4, "name": "ground_items", "length": 28, "passes": ["A"], "animations": [
+      {"name": "grab", "frames": [1, 4], "loop": false},
+      {"name": "grab_lid", "frames": [7, 11], "loop": false},
+      {"name": "throw_forward", "frames": [12, 16], "loop": false, "events": {"release": 14}},
+      {"name": "drop_peel", "frames": [17, 20], "loop": false},
+      {"name": "grab_espresso", "frames": [21, 28], "loop": false}
+    ]},
+    {"take": 5, "name": "air_slide_items", "length": 14, "passes": ["A"], "animations": [
+      {"name": "grab_air", "frames": [1, 3], "loop": false},
+      {"name": "throw_air", "frames": [4, 7], "loop": false},
+      {"name": "drop_peel_air", "frames": [8, 10], "loop": false},
+      {"name": "throw_slide", "frames": [11, 14], "loop": false}
+    ]},
+    {"take": 6, "name": "hits", "length": 12, "passes": ["A"], "animations": [
+      {"name": "stumble", "frames": [1, 6], "loop": false},
+      {"name": "head_bonk", "frames": [9, 12], "loop": false}
+    ]},
+    {"take": 7, "name": "mob", "length": 36, "passes": ["A"], "animations": [
+      {"name": "look_back", "frames": [1, 4], "loop": false},
+      {"name": "grabbed", "frames": [5, 8], "loop": false},
+      {"name": "struggle", "frames": [9, 14], "loop": true},
+      {"name": "break_free", "frames": [15, 20], "loop": false},
+      {"name": "dogpile", "frames": [21, 28], "loop": false},
+      {"name": "revive", "frames": [29, 36], "loop": false}
+    ]},
+    {"take": 8, "name": "gates", "length": 24, "passes": ["A"], "animations": [
+      {"name": "look_ahead", "frames": [1, 4], "loop": false},
+      {"name": "turn_left", "frames": [5, 12], "loop": false},
+      {"name": "boost_launch", "frames": [13, 18], "loop": false},
+      {"name": "gate_fail", "frames": [19, 24], "loop": false}
+    ]},
+    {"take": 9, "name": "idle_start", "length": 22, "passes": ["A"], "animations": [
+      {"name": "idle", "frames": [1, 16], "loop": true},
+      {"name": "level_start", "frames": [17, 22], "loop": false}
+    ]}
+  ],
+  "passes": {
+    "A": {"label": "side", "camera": "CAM_side", "carry": false},
+    "B": {"label": "side_carry", "camera": "CAM_side", "carry": true, "suffix": "_carry"},
+    "C": {"label": "back", "camera": "CAM_back", "carry": false, "suffix": "_back"}
+  },
+  "_pass_B_note": "Pass B on take 3 only needs slide (frames 8-13) for 'Slide carrying', but the whole take renders so fast_drop_carry etc. exist if wanted."
+}
