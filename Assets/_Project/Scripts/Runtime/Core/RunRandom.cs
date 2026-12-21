@@ -21,6 +21,8 @@ namespace Gerald.Core
         public const int StreamChunks = 1;
         public const int StreamPigeons = 2;
         public const int StreamPickups = 3;
+        /// <summary>First of the far background's cloud rows; each row adds 1.</summary>
+        public const int StreamFarClouds = 100;
 
         private uint _x, _y, _z, _w;
 
