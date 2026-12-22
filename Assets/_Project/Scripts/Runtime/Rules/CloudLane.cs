@@ -21,8 +21,6 @@ namespace Gerald.Rules
         public int noRepeat = 4;
         /// <summary>Shapes that look alike and must not follow each other (03 and 09 share a cloud).</summary>
         public int[] lookAlikes = new int[0];
-        /// <summary>Fraction of run speed this row moves at.</summary>
-        public float speedFactor = 0.05f;
     }
 
     public struct CloudPick

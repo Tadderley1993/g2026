@@ -89,7 +89,7 @@ namespace Gerald.World
             float h = LayerHeight();
             _scale = h / Mathf.Max(0.001f, s.bounds.size.y);
             _tileWidth = s.bounds.size.x * _scale;
-            float maxWidth = cameraRig != null ? cameraRig.Frame.OrthoSize * 2f * maxAspect : 40f;
+            float maxWidth = cameraRig != null ? cameraRig.MaxViewWidth(maxAspect) : 40f;
             int count = Mathf.CeilToInt(maxWidth / _tileWidth) + 3;
             if (count % 2 == 1) count++; // mirrored pairs wrap cleanly
             _a = MakeSet(count, "A", sortingOrder);
@@ -163,7 +163,7 @@ namespace Gerald.World
             double travelled = run != null ? run.Distance * speedFactor : 0.0;
             float period = _tileWidth * 2f;
             float offset = (float)(travelled % period);
-            float left = (cameraRig != null ? cameraRig.LeftEdgeX : -10f) - period;
+            float left = cameraRig != null ? cameraRig.LeftEdgeX : -10f; // offset (0 to one mirrored pair) covers the left side
             for (int i = 0; i < _a.Length; i++)
             {
                 var p = new Vector3(left - offset + (i + 0.5f) * _tileWidth, bottomY, 0f);
