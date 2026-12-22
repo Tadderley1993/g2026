@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Gerald.UI;
 using Gerald.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -37,13 +38,14 @@ namespace Gerald.EditorTools
             cam.clearFlags = CameraClearFlags.SolidColor;
             var rig = camGo.AddComponent<CameraRig>();
             GreyboxSceneBuilder.Set(rig, "cam", cam);
+            GreyboxSceneBuilder.Set(camGo.AddComponent<ViewToggle>(), "cameraRig", rig); // V key
 
             AddTo(null, null, rig, set);
             // Plain road below the rooftops, where the street will go.
             GreyboxSceneBuilder.AddSprite(null, "Road", white, new Color(0.33f, 0.34f, 0.4f), -10, new Vector2(80f, 10f), new Vector2(0f, -4.5f));
 
             EditorSceneManager.SaveScene(scene, PreviewScenePath);
-            Debug.Log("[Gerald] Built " + PreviewScenePath + ". Press Play: one level of light changes takes about 70 seconds, then it starts again.");
+            Debug.Log("[Gerald] Built " + PreviewScenePath + ". Press Play: one level of light changes takes about 70 seconds, then it starts again. V switches between the normal and the wide view.");
         }
 
         public static FarBackground AddTo(Transform parent, RunController run, CameraRig rig, FarBackgroundSet set)

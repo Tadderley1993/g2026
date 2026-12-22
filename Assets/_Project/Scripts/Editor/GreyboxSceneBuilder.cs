@@ -218,7 +218,7 @@ namespace Gerald.EditorTools
             Set(reader, "sink", director);
 
             // ---- UI (uGUI + TextMeshPro) ----
-            GreyboxUiBuilder.Build(director, white);
+            GreyboxUiBuilder.Build(director, white, brooklyn ? rig : null);
 
             // ---- Parallax ----
             var parallaxRoot = new GameObject("Parallax").transform;

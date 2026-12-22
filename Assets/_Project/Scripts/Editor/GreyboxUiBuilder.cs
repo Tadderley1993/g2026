@@ -1,5 +1,6 @@
 using Gerald.RunLoop;
 using Gerald.UI;
+using Gerald.World;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -23,7 +24,7 @@ namespace Gerald.EditorTools
         private static readonly Color ButtonText = new Color(0.1f, 0.1f, 0.1f);
         private static Sprite _white;
 
-        public static void Build(RunDirector director, Sprite white)
+        public static void Build(RunDirector director, Sprite white, CameraRig viewRig = null)
         {
             _white = white;
             if (Resources.Load<ScriptableObject>("TMP Settings") == null)
@@ -107,6 +108,16 @@ namespace Gerald.EditorTools
                 new Vector2(0, 30), new Vector2(260, 70));
 
             Button pause = Btn(hudSafe, "Pause", "II", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30, -25), new Vector2(90, 90));
+
+            // Camera comparison (V key does the same). Under the pause button.
+            if (viewRig != null)
+            {
+                Button view = Btn(hudSafe, "View", "VIEW: NORMAL", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-30, -135), new Vector2(300, 70));
+                var toggle = canvasGo.AddComponent<ViewToggle>();
+                GreyboxSceneBuilder.Set(toggle, "cameraRig", viewRig);
+                GreyboxSceneBuilder.Set(toggle, "button", view);
+                GreyboxSceneBuilder.Set(toggle, "label", view.GetComponentInChildren<TMP_Text>());
+            }
 
             // Inventory slots, bottom centre.
             var frames = new Image[3];
