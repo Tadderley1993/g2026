@@ -8,7 +8,7 @@ Sky, stars, random clouds, skyline, bridge and rooftops, fading slowly from dawn
 3. **Gerald > Build Brooklyn Scene**, then Play. The same game as the greybox scene, in front of the new background. This scene goes first in Build Settings, so a Web build opens it (docs/webgl-phone-test.md). Run **Gerald > Build Greybox Scene** to go back to the old street.
 
 ## Compare the camera distance
-In either Brooklyn scene, press **V** while playing to switch between the normal and the wide view (25% more road, everything drawn 20% smaller). The playable scene also has a **VIEW** button under pause, for phone tests. To try other distances, change **Wide Zoom Out** on the Main Camera while playing. The game still starts in the normal view.
+In either Brooklyn scene, press **V** while playing to switch between the normal and the wide view (25% more road, everything drawn 20% smaller). The playable scene also has a **VIEW** button under pause, for phone tests. To try other distances, change **Wide Zoom Out** on the Main Camera while playing. The game starts in the wide view, which Terrence picked on 2026-12-21.
 
 ## What to change where
 Select `Assets/_Project/Art/BrooklynFar.asset` (made by either menu item). Rebuilding keeps your numbers.

@@ -15,8 +15,8 @@ namespace Gerald.World
 
         [Tooltip("How much more the wide view shows (1.25 = 25% more road, everything drawn 20% smaller).")]
         [Range(1f, MaxZoomOut)] [SerializeField] private float wideZoomOut = 1.25f;
-        [Tooltip("Start in the wide view.")]
-        [SerializeField] private bool wideView;
+        [Tooltip("Start in the wide view (Terrence's pick, 2026-12-21). Off = the closer view.")]
+        [SerializeField] private bool startWide = true;
 
         private const float MaxZoomOut = 1.6f;
 
@@ -29,8 +29,8 @@ namespace Gerald.World
         /// <summary>Switch between the normal and the zoomed-out view. Safe during a run.</summary>
         public bool WideView
         {
-            get => wideView;
-            set { wideView = value; Apply(); }
+            get => startWide;
+            set { startWide = value; Apply(); }
         }
 
         /// <summary>Widest view this rig can show, metres, so scrolling layers can make enough tiles once.</summary>
@@ -52,7 +52,7 @@ namespace Gerald.World
             if (Screen.width != _lastW || Screen.height != _lastH || TargetZoom != _zoom) Apply();
         }
 
-        private float TargetZoom => wideView ? wideZoomOut : 1f;
+        private float TargetZoom => startWide ? wideZoomOut : 1f;
 
         public void Apply()
         {
