@@ -21,8 +21,10 @@ namespace Gerald.Rules
     ///   mobSpeed = targetSpeed x (1 + hitSurgeFrac) for hitSurgeTime after a hit, else targetSpeed
     ///   clean    = Gerald's speed fully recovered and no surge active
     ///   slipRate = peels.mobSlipGapGain / peels.mobSlipDuration while slipping
-    /// Gap clamps to [0, maxGap]. Peels lie on the road at a track position; the mob's front is
-    /// at (Gerald's track position - gap) and slips when it reaches one.
+    /// Gap clamps to [0, maxGap] and runs from the mob's front edge to Gerald's back edge, the same
+    /// as MobView draws it. Peels lie on the road at a track position. Nothing happens when one is
+    /// dropped: the mob keeps its speed until its front has run peels.mobSlipStepInM past the peel,
+    /// on or off screen, and only then slips.
     /// </summary>
     public sealed class MobModel
     {
@@ -76,11 +78,11 @@ namespace Gerald.Rules
         public float MobSpeed(float targetSpeed) => targetSpeed * (1f + (_surgeTimer > 0f ? _m.hitSurgeFrac : 0f));
 
         /// <summary>
-        /// Advance dt seconds. geraldTrackPos = run distance (Gerald's position along the road).
+        /// Advance dt seconds. geraldBackTrackPos = track position of Gerald's back edge.
         /// regrowRate = endless.curves.mobRegrowRate at the current distance.
         /// </summary>
         public MobStepResult Step(float dt, float geraldSpeed, float targetSpeed, bool geraldRecovered,
-                                  float regrowRate, double geraldTrackPos)
+                                  float regrowRate, double geraldBackTrackPos)
         {
             var r = new MobStepResult();
             if (dt <= 0f) { r.AtCatchGap = Gap <= _m.catchGap; return r; }
@@ -93,11 +95,11 @@ namespace Gerald.Rules
             if (_surgeTimer > 0f) _surgeTimer -= dt;
             if (_slipTimer > 0f) _slipTimer -= dt;
 
-            // Peels: the mob's front is at geraldTrackPos - Gap.
-            double mobFront = geraldTrackPos - Gap;
+            double mobFront = geraldBackTrackPos - Gap;
+            double slipLine = mobFront - _p.mobSlipStepInM;
             for (int i = _peelCount - 1; i >= 0; i--)
             {
-                if (_peels[i] > mobFront) continue;
+                if (_peels[i] > slipLine) continue;
                 r.Slipped = true;
                 r.SlipTrackPosition = _peels[i];
                 RemovePeelAt(i);

@@ -71,7 +71,7 @@ Rows marked FP are in Terrence's first session (docs/first-playtest.md).
 | MOB-03 FP | Catch with 2-3 bananas | Mash screen; 12 taps in 3 s = escape with 1 banana, mob knocked back, 1 s invulnerable | game-script-writer | PlayMode + Manual | Not run | | |
 | MOB-04 | Mash fail | Not enough taps = game over | game-script-writer | PlayMode | Not run | | |
 | MOB-05 | Catch with 1 banana | Game over at once | game-script-writer | EditMode + PlayMode | Not run | | |
-| MOB-06 | Peels | PEEL button appears with a peel; peel makes the mob slip (marker jumps back); max 2 on the ground | game-script-writer | PlayMode | Not run | | |
+| MOB-06 | Peels | PEEL button appears with a peel; the mob keeps its speed until it reaches the peel, on or off screen, then slips (marker turns yellow and moves back); max 2 on the ground | game-script-writer | PlayMode | Not run | | |
 
 ## Pickups, tools, espresso, pigeons (TLS)
 

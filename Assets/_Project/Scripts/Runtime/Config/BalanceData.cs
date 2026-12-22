@@ -139,6 +139,8 @@ namespace Gerald.Config
         public int maxCount;
         public float dropCooldown;
         public float mobSlipGapGain;
+        /// <summary>How far the mob's front runs past a peel before it slips (m).</summary>
+        public float mobSlipStepInM;
         public float mobSlipDuration;
         public int maxPeelsOnGround;
     }

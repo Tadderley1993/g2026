@@ -38,6 +38,8 @@ namespace Gerald.UI
         [Tooltip("Debug: forces a mob catch (only shown when debug.allowLiveEdit is on).")]
         [SerializeField] private Button debugCatchButton;
         [SerializeField] private RectTransform mobMarker;
+        [Tooltip("Mob marker colour while the mob is slipping on a peel, so an off-screen slip still shows.")]
+        [SerializeField] private Color mobMarkerSlip = new Color(1f, 0.9f, 0.2f);
         [SerializeField] private Image mobBarBack;
         [SerializeField] private Color mobBarNormal = new Color(0f, 0f, 0f, 0.45f);
         [SerializeField] private Color mobBarClose = new Color(0.8f, 0.1f, 0.1f, 0.7f);
@@ -75,11 +77,15 @@ namespace Gerald.UI
 
         private RunState _shownState = (RunState)(-1);
         private int _metres = -1, _bananas = -1, _peels = -1, _invVersion = -1, _mashTaps = -1, _throwUses = -1;
-        private bool _throwShown, _peelShown, _espressoShown, _close;
+        private bool _throwShown, _peelShown, _espressoShown, _close, _slipShown;
+        private Image _mobMarkerImage;
+        private Color _mobMarkerNormal;
 
         private void Awake()
         {
             if (director == null) { Debug.LogError("[GameUi] No RunDirector assigned.", this); enabled = false; return; }
+            if (mobMarker != null) _mobMarkerImage = mobMarker.GetComponent<Image>();
+            if (_mobMarkerImage != null) _mobMarkerNormal = _mobMarkerImage.color;
             if (pauseButton != null) pauseButton.onClick.AddListener(director.Pause);
             if (resumeButton != null) resumeButton.onClick.AddListener(director.Resume);
             if (restartButton != null) restartButton.onClick.AddListener(director.Restart);
@@ -176,6 +182,11 @@ namespace Gerald.UI
                 float x = 1f - mob.GapFraction;
                 mobMarker.anchorMin = new Vector2(x, 0f);
                 mobMarker.anchorMax = new Vector2(x, 1f);
+            }
+            if (mob.IsSlipping != _slipShown && _mobMarkerImage != null)
+            {
+                _slipShown = mob.IsSlipping;
+                _mobMarkerImage.color = _slipShown ? mobMarkerSlip : _mobMarkerNormal;
             }
             bool close = mob.Gap < Config.Balance.Data.mob.closeWarningGap;
             if (close != _close && mobBarBack != null)

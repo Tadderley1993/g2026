@@ -340,7 +340,8 @@ namespace Gerald.RunLoop
         private void StepMob(float dt, float d)
         {
             float regrow = _b.endless.curves.mobRegrowRate.Evaluate(d);
-            MobStepResult r = Mob.Step(dt, run.Speed, run.TargetSpeed, Speed.IsRecovered, regrow, run.Distance);
+            double geraldBack = run.Distance - _b.player.colliderWidth * 0.5f;
+            MobStepResult r = Mob.Step(dt, run.Speed, run.TargetSpeed, Speed.IsRecovered, regrow, geraldBack);
             if (r.Slipped)
                 GameEvents.Raise(new MobSlippedEvent { Position = new Vector2((float)(r.SlipTrackPosition - run.Distance), 0f) });
 
