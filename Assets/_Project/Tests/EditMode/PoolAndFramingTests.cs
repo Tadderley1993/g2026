@@ -68,6 +68,17 @@ namespace Gerald.Tests
         }
 
         [Test]
+        public void Framing_WideView_ShowsMoreRoadAndKeepsGeraldAndGroundInPlace()
+        {
+            var a = FramingMath.Compute(12.5f, 0.8f, 0.15f, 16f / 9f, 19.5f / 9f, 0.2f);
+            var b = FramingMath.Compute(12.5f, 0.8f, 0.15f, 16f / 9f, 19.5f / 9f, 0.2f, 1.25f);
+            Assert.AreEqual(a.Width * 1.25f, b.Width, 0.001f);
+            Assert.AreEqual(a.OrthoSize * 1.25f, b.OrthoSize, 0.001f);
+            Assert.AreEqual(0.15f, b.BehindCentre / b.Width, 0.0001f);
+            Assert.AreEqual(0.2f, (b.OrthoSize - b.CameraPos.y) / (2f * b.OrthoSize), 0.0001f);
+        }
+
+        [Test]
         public void GroundLineSitsAtConfiguredFraction()
         {
             var r = FramingMath.Compute(12.5f, 0.8f, 0.15f, 16f / 9f, 16f / 9f, 0.2f);

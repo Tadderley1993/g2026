@@ -8,6 +8,7 @@ Format per agent: **Current task**, **Finished**, **Waiting on** (what, and from
 - Current task: plan steps 3-5 for Endless (health, mob + mash, inventory + lids, obstacle behaviours, pigeons, espresso, run loop + bare uGUI screens) written and compile-checked; waiting on Terrence's run in Unity
 - Finished: docs/plans/game-script-writer.md (2026-12-13); steps 0-2 (2026-12-13); steps 3-5 Endless greybox (2026-12-13): pure rule classes in Scripts/Runtime/Rules with EditMode tests, RunDirector, pickups, pigeons, delivery rider bell, lids, mob + peels, uGUI Title/HUD/Pause/Mash/Game Over built by `Gerald > Build Greybox Scene`; catch-escape rule per decisions log (2+ bananas at the catch = mash, success leaves 1); docs/plans/game-events.md updated
 - Waiting on: Terrence to import TMP Essential Resources, rebuild the scene, Play and run EditMode tests; algorithm-designer to confirm the two new health keys, delete the retired `health.mobCatchDamage` / `health.mashEscapeMinBananas`, and add the placeholder keys listed in docs/handoff-log.md (2026-12-13, steps 3-5); UI designer for real HUD/menu layouts (bare versions in place); GDD writer for the mug/stapler behaviours (every throwable flies like the lid for now)
+- 2026-12-21: Brooklyn far background in Unity (docs/art/brooklyn-far-background.md): compile-checked and simulated outside Unity; waiting on Terrence's first look in the editor
 
 ## gdd-writer
 - Current task: game plan written, waiting for approval

@@ -26,6 +26,7 @@ namespace Gerald.EditorTools
     public static class GreyboxSceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Endless.unity";
+        public const string BrooklynScenePath = "Assets/_Project/Scenes/Brooklyn.unity";
         public const string WhiteSpritePath = "Assets/_Project/Art/Sprites/greybox_white.png";
         public const string DebugMaterialPath = "Assets/_Project/Art/Materials/debug_lines.mat";
 
@@ -34,7 +35,13 @@ namespace Gerald.EditorTools
                           SortPickup = 5, SortGerald = 10, SortMob = 12, SortProjectile = 15, SortMarker = 20;
 
         [MenuItem("Gerald/Build Greybox Scene", priority = 10)]
-        public static void Build()
+        public static void Build() => BuildScene(ScenePath, false);
+
+        /// <summary>The same playable game in front of the Brooklyn far background (no street buildings yet).</summary>
+        [MenuItem("Gerald/Build Brooklyn Scene", priority = 11)]
+        public static void BuildBrooklyn() => BuildScene(BrooklynScenePath, true);
+
+        private static void BuildScene(string scenePath, bool brooklyn)
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -211,13 +218,22 @@ namespace Gerald.EditorTools
             Set(reader, "sink", director);
 
             // ---- UI (uGUI + TextMeshPro) ----
-            GreyboxUiBuilder.Build(director, white);
+            GreyboxUiBuilder.Build(director, white, brooklyn ? rig : null);
 
             // ---- Parallax ----
             var parallaxRoot = new GameObject("Parallax").transform;
             float screenBottom = frame.CameraPos.y - frame.OrthoSize;
             EndlessKit kit = EndlessKitBuilder.Build();
-            if (KitHasArt(kit))
+            FarBackgroundSet far = brooklyn ? FarBackgroundBuilder.BuildSet() : null;
+            if (far != null && far.HasArt)
+            {
+                FarBackgroundBuilder.AddTo(parallaxRoot, run, rig, far);
+                cam.backgroundColor = new Color(0.33f, 0.34f, 0.4f);
+                float swH = kit.sidewalkHeightM;
+                AddLoopBand(parallaxRoot, "Sidewalk", run, rig, kit, SpriteLoopBand.Layer.Sidewalk, 1f,
+                    swH * kit.sidewalkSurfaceFromTop - swH, swH, SortGround);
+            }
+            else if (KitHasArt(kit))
             {
                 // Street art (2026-12-14): sky, skyline, the building row and the sidewalk.
                 var sky = AddLoopBand(parallaxRoot, "Sky", run, rig, kit, SpriteLoopBand.Layer.Sky, 0.02f,
@@ -266,10 +282,10 @@ namespace Gerald.EditorTools
             var readout = debugGo.AddComponent<DebugReadout>();
             Set(readout, "run", run);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            PutSceneFirstInBuildSettings(ScenePath);
+            EditorSceneManager.SaveScene(scene, scenePath);
+            PutSceneFirstInBuildSettings(scenePath);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Gerald] Built " + ScenePath + " (ortho size " + frame.OrthoSize.ToString("0.00") +
+            Debug.Log("[Gerald] Built " + scenePath + " (ortho size " + frame.OrthoSize.ToString("0.00") +
                       " at 16:9, " + frame.VisibleAhead.ToString("0.0") + " m visible ahead). Press Play.");
         }
 
@@ -473,7 +489,7 @@ namespace Gerald.EditorTools
             return p;
         }
 
-        private static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = Path.GetDirectoryName(path).Replace('\\', '/');
@@ -482,7 +498,7 @@ namespace Gerald.EditorTools
         }
 
         /// <summary>1x1 white PNG imported as a sprite at 1 pixel per unit, so scale = size in metres.</summary>
-        private static Sprite EnsureWhiteSprite()
+        internal static Sprite EnsureWhiteSprite()
         {
             string full = Path.GetFullPath(Path.Combine(Application.dataPath, "..", WhiteSpritePath));
             if (!File.Exists(full))

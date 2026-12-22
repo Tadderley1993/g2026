@@ -13,6 +13,7 @@ namespace Gerald.World
     ///   ortho half-height = W / aspect / 2
     /// Wider screens keep that height and simply see more road. Narrower screens
     /// (iPad 4:3) zoom out so they still see visibleAheadM.
+    /// zoomOut above 1 shows that much more in every direction (1.25 = 25% more road).
     /// </summary>
     public static class FramingMath
     {
@@ -27,13 +28,14 @@ namespace Gerald.World
         }
 
         public static Result Compute(float visibleAheadM, float colliderWidth, float screenXFraction,
-                                     float referenceAspect, float aspect, float groundScreenYFraction)
+                                     float referenceAspect, float aspect, float groundScreenYFraction,
+                                     float zoomOut = 1f)
         {
             float f = Mathf.Clamp(screenXFraction, 0.01f, 0.99f);
             float a = aspect > 0f ? aspect : referenceAspect;
             float designAspect = Mathf.Min(a, referenceAspect);
 
-            float neededWidth = (visibleAheadM + colliderWidth * 0.5f) / (1f - f);
+            float neededWidth = (visibleAheadM + colliderWidth * 0.5f) / (1f - f) * Mathf.Max(1f, zoomOut);
             float ortho = neededWidth / designAspect * 0.5f;
 
             float width = 2f * ortho * a;
