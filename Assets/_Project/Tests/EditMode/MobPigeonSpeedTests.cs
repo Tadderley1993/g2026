@@ -99,6 +99,41 @@ namespace Gerald.Tests
             Assert.AreEqual(before + 4f, m.Gap, 0.05f, "mobSlipGapGain over mobSlipDuration");
         }
 
+        /// <summary>
+        /// Runs at a steady 9 m/s, drops a peel 0.4 m behind Gerald's back edge and returns the seconds
+        /// until the slip. The gap must not change at all before that.
+        /// </summary>
+        private static float SecondsUntilSlip(float gap)
+        {
+            var p = Peels();
+            p.mobSlipStepInM = 0.5f;
+            var m = new MobModel(Mob(), p);
+            m.SetGap(gap);
+            const float dt = 1f / 60f;
+            double back = 100;
+            Assert.IsTrue(m.TryDropPeel(back - 0.4));
+            for (int i = 1; i <= 600; i++)
+            {
+                back += 9.0 * dt;
+                bool slipped = m.Step(dt, 9f, 9f, false, 0f, back).Slipped;
+                Assert.AreEqual(gap, m.Gap, 1e-3f, "keeps its speed until it reaches the peel");
+                Assert.AreEqual(slipped, m.IsSlipping);
+                if (!slipped) continue;
+                m.Step(dt, 9f, 9f, false, 0f, back + 9.0 * dt);
+                Assert.Greater(m.Gap, gap, "slows once it is on the peel");
+                return i * dt;
+            }
+            Assert.Fail("never slipped");
+            return 0f;
+        }
+
+        // Distance to cover = gap - 0.4 (peel behind Gerald) + 0.5 (step in), at 9 m/s.
+        [TestCase(2f)]  // on screen
+        [TestCase(5f)]  // off screen
+        [TestCase(15f)] // far off screen
+        public void Peel_MobOnlySlowsAfterRunningToThePeel(float gap)
+            => Assert.AreEqual((gap + 0.1f) / 9f, SecondsUntilSlip(gap), 0.04f);
+
         [Test] public void Peels_LimitedOnGround()
         {
             var m = new MobModel(Mob(), Peels());

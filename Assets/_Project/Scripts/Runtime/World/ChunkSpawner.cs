@@ -54,7 +54,8 @@ namespace Gerald.World
         [SerializeField] private int prewarmPerObstacle = 6;
 
         [Header("Greybox tints")]
-        [SerializeField] private Color jumpTint = new Color(0.95f, 0.55f, 0.2f);
+        [Tooltip("Keep away from the sidewalk's orange (day) and dark maroon (night).")]
+        [SerializeField] private Color jumpTint = new Color(0.1f, 0.8f, 0.9f);
         [SerializeField] private Color slideTint = new Color(0.6f, 0.35f, 0.85f);
         [SerializeField] private TintOverride[] tintOverrides = new TintOverride[0];
 

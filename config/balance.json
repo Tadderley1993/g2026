@@ -83,10 +83,11 @@
   },
 
   "peels": {
-    "_doc": "Every banana pickup adds 1 peel. Drop-only, via the peel button. A mob that reaches a peel slips: gap grows by mobSlipGapGain over mobSlipDuration.",
+    "_doc": "Every banana pickup adds 1 peel. Drop-only, via the peel button. The mob keeps its speed until its front is mobSlipStepInM past the peel (on or off screen), then slips: gap grows by mobSlipGapGain over mobSlipDuration.",
     "startCount": 0,
     "maxCount": 5,
     "dropCooldown": 0.5,
+    "mobSlipStepInM": 0.5,
     "mobSlipGapGain": 4.0,
     "mobSlipDuration": 0.8,
     "maxPeelsOnGround": 2

@@ -46,6 +46,8 @@ namespace Gerald.World
     {
         [SerializeField] protected BoxCollider2D box;
         [SerializeField] protected VisualSlot visual;
+        [Tooltip("Cosmetic: flat obstacles (manhole) are drawn at least this tall, down into the ground (m). The hit box is unchanged.")]
+        [SerializeField] private float minVisualHeight = 0.3f;
 
         public ObstacleDef Def { get; private set; }
         public string Id => Def != null ? Def.id : "";
@@ -88,7 +90,8 @@ namespace Gerald.World
             if (visual != null)
             {
                 visual.SetBaseTint(tint);
-                visual.SetBox(size, centre);
+                float drawnH = Mathf.Max(h, minVisualHeight);
+                visual.SetBox(new Vector2(def.widthM, drawnH), new Vector2(centre.x, def.topM - drawnH * 0.5f));
             }
             gameObject.name = "Obstacle_" + def.id;
         }

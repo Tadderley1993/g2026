@@ -141,12 +141,15 @@ namespace Gerald.EditorTools
             Set(spawner, "genericTemplate", obstacle);
             Set(spawner, "activeRoot", activeRoot);
             SetTemplateOverride(spawner, "deliveryRider", rider);
+            // Greybox colours that stand out from the sidewalk at every time of day: it is orange in
+            // the morning and golden hour, dark maroon at night, so no orange, red, brown or near-black.
             SetTintOverrides(spawner, new[]
             {
-                ("manhole", new Color(0.1f, 0.1f, 0.12f)),
-                ("deliveryRider", new Color(0.85f, 0.2f, 0.2f)),
-                ("chalkboardSign", new Color(0.2f, 0.25f, 0.2f)),
-                ("trashPile", new Color(0.3f, 0.35f, 0.3f)),
+                ("trashCanSpilled", new Color(0.1f, 0.8f, 0.9f)),
+                ("trashPile", new Color(0.25f, 0.85f, 0.35f)),
+                ("chalkboardSign", new Color(0.96f, 0.96f, 0.96f)),
+                ("manhole", new Color(0.15f, 0.3f, 1f)),
+                ("deliveryRider", new Color(1f, 0.25f, 0.7f)),
             });
 
             // ---- Pickups ----
